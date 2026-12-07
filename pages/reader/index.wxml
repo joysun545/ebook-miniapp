@@ -1,0 +1,25 @@
+<view wx:if="{{book}}" class="reader {{fullscreen ? 'fullscreen' : ''}}">
+  <view wx:if="{{!fullscreen}}" class="toolbar">
+    <text class="book-title">{{book.title}}</text>
+    <button class="control" bindtap="toc">目录</button>
+    <button class="control" bindtap="fullscreen">沉浸阅读</button>
+  </view>
+  <scroll-view wx:if="{{directory && !fullscreen}}" class="directory" scroll-y>
+    <button wx:for="{{directory}}" wx:key="index" class="control" bindtap="jump" data-index="{{item.index}}">{{item.title}}</button>
+  </scroll-view>
+  <swiper class="canvas" bindchange="swipe" current="{{windowIndex}}">
+    <swiper-item wx:for="{{windowPages}}" wx:key="id">
+      <image class="sheet" src="{{item.image_url}}" mode="aspectFit" />
+    </swiper-item>
+  </swiper>
+  <view wx:if="{{!fullscreen}}" class="toolbar">
+    <button class="control" bindtap="prev" disabled="{{active === 0}}">上一页</button>
+    <text>{{active + 1}} / {{book.pages.length}}</text>
+    <button class="control" bindtap="next" disabled="{{active === book.pages.length - 1}}">下一页</button>
+    <button wx:if="{{book.share && loggedIn}}" class="control" open-type="share">分享</button>
+    <button wx:elif="{{book.share}}" class="control" bindtap="signIn" loading="{{busy}}">微信登录后分享</button>
+  </view>
+  <button wx:else class="exit" bindtap="fullscreen">退出沉浸阅读</button>
+</view>
+<view wx:if="{{error}}" class="error status">{{error}}</view>
+<view wx:elif="{{!book}}" class="muted status">正在载入画册…</view>

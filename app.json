@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/home/index", "pages/reader/index", "pages/web/index"],
+  "window": {
+    "navigationBarTitleText": "E·BOOK 企业画册",
+    "navigationBarBackgroundColor": "#f2f3ed",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f2f3ed"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

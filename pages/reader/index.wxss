@@ -1,0 +1,10 @@
+.reader{height:100vh;display:flex;flex-direction:column;background:#203930}
+.toolbar{padding:12rpx 16rpx;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12rpx;background:#f2f3ed;font-size:26rpx}
+.book-title{flex:1;min-width:180rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.control{font-size:24rpx;padding:12rpx 16rpx;margin:0;background:#fff;color:#234334;border-radius:10rpx}
+.canvas{flex:1;min-height:0;width:100%}
+.sheet{width:100%;height:100%}
+.directory{max-height:25vh;background:#f2f3ed}
+.directory button{width:100%;text-align:left}
+.exit{position:fixed;right:18rpx;bottom:calc(16rpx + env(safe-area-inset-bottom));font-size:24rpx;background:#162e29bb;color:#fff}
+.status{margin:30rpx}

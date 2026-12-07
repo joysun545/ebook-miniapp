@@ -1,0 +1,8 @@
+page { background:#f2f3ed; color:#203930; font-family:system-ui,sans-serif; }
+button { line-height:1.35; }
+button::after { border:0; }
+.primary,.secondary { font-size:28rpx; padding:22rpx 28rpx; border-radius:14rpx; margin:0; }
+.primary { background:#285342;color:#fff; }
+.secondary { background:#fff;color:#244a39;border:1rpx solid #d8e1d6; }
+.muted { color:#53665c; }
+.error { color:#96292a; }

@@ -1,0 +1,36 @@
+<view class="screen">
+  <view class="brand">E·BOOK</view>
+  <view class="headline">企业画册</view>
+  <view class="muted tag">制作、阅读与分享企业介绍和产品目录。</view>
+  <view class="tools">
+    <button wx:if="{{!account}}" class="primary" bindtap="signIn" loading="{{working}}" disabled="{{working}}">微信登录</button>
+    <button class="secondary" bindtap="scan" disabled="{{working}}">扫一扫登录电脑</button>
+  </view>
+  <view wx:if="{{error}}" class="error notice">{{error}}</view>
+  <block wx:if="{{account}}">
+    <view class="account">
+      <text>{{account.name}}</text>
+      <button class="text-button" bindtap="signOut" disabled="{{working}}">退出</button>
+    </view>
+    <button class="secondary studio" bindtap="openWeb" disabled="{{working}}">{{account.admin ? '打开管理工作台' : account.can_create_books ? '打开创作工作台' : '申请创作权限'}}</button>
+    <block wx:if="{{!account.admin}}">
+      <view class="list-heading">我的画册</view>
+      <input class="search" value="{{query}}" placeholder="搜索画册" bindinput="search" />
+      <view wx:if="{{!rows.length && !working}}" class="muted notice">{{query ? '未找到画册' : '已读和创作的画册会显示在这里'}}</view>
+      <view class="grid">
+        <view class="card" wx:for="{{rows}}" wx:key="id">
+          <button class="cover" data-id="{{item.id}}" data-share="{{item.share}}" bindtap="read" aria-label="阅读{{item.title}}">
+            <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" lazy-load />
+            <text wx:else>画册</text>
+          </button>
+          <view class="title">{{item.title}}</view>
+          <view class="muted details">{{item.units}} 页 · {{item.published ? '已发布' : '草稿'}}</view>
+          <view class="actions">
+            <button wx:if="{{item.owned && account.can_create_books}}" class="text-button" data-id="{{item.id}}" bindtap="openWeb">编辑</button>
+            <button wx:if="{{item.share}}" class="text-button" open-type="share" data-share="{{item.share}}" data-title="{{item.title}}">分享</button>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

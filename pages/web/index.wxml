@@ -1,0 +1,2 @@
+<web-view wx:if="{{entry}}" src="{{entry}}" />
+<view wx:else class="error">网页入口无效，请返回重试。</view>
