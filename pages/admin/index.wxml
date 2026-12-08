@@ -1,0 +1,21 @@
+<view class="review">
+  <view class="heading">
+    <text>创作权限审核</text>
+    <button class="secondary" bindtap="refresh" disabled="{{busy}}">刷新</button>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{!rows.length && !busy && !error}}" class="muted">暂无申请</view>
+  <view class="application" wx:for="{{rows}}" wx:key="id">
+    <view class="company">{{item.company_name}}</view>
+    <view class="muted">{{item.label}} · {{item.contact_name}} · {{item.phone}}</view>
+    <view wx:if="{{item.reason}}" class="muted">退回原因 {{item.reason}}</view>
+    <view class="actions">
+      <button class="secondary" data-id="{{item.id}}" bindtap="preview" disabled="{{busy}}">查看营业执照</button>
+      <block wx:if="{{item.status === 'pending'}}">
+        <button class="primary" data-id="{{item.id}}" data-decision="approved" bindtap="decide" disabled="{{busy}}">通过</button>
+        <button class="secondary" data-id="{{item.id}}" data-decision="rejected" bindtap="decide" disabled="{{busy}}">退回</button>
+      </block>
+    </view>
+  </view>
+  <button wx:if="{{next !== null}}" class="secondary" bindtap="more" disabled="{{busy}}">加载更多</button>
+</view>

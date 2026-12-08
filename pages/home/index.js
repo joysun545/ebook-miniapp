@@ -68,6 +68,9 @@ Page({
     const query = share ? 'share=' + encodeURIComponent(share) : 'book=' + encodeURIComponent(id);
     wx.navigateTo({url: '/pages/reader/index?' + query});
   },
+  openAdmin() {
+    if (this.data.account?.admin) wx.navigateTo({url: '/pages/admin/index'});
+  },
   openWeb(event) {
     return this.run(async () => {
       const book = event.currentTarget.dataset.id;

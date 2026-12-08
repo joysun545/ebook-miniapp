@@ -1,0 +1,6 @@
+.review {padding:36rpx 28rpx;}
+.heading {display:flex;align-items:center;justify-content:space-between;font-size:38rpx;font-weight:600;margin-bottom:24rpx;}
+.application {background:#fff;border-radius:16rpx;padding:24rpx;margin:20rpx 0;}
+.company {font-weight:600;margin-bottom:10rpx;}
+.actions {display:flex;flex-wrap:wrap;gap:12rpx;margin-top:20rpx;}
+.actions button {padding:14rpx 18rpx;font-size:25rpx;}
