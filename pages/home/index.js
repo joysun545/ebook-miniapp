@@ -72,8 +72,9 @@ Page({
     return this.run(async () => {
       const book = event.currentTarget.dataset.id;
       const result = await api.request('bridge/', {method: 'POST', data: book ? {book} : {}});
-      if (!api.isWebBridge(result.url)) throw new Error('网页工作台暂不可用');
-      wx.navigateTo({url: '/pages/web/index?entry=' + encodeURIComponent(result.url)});
+      const entry = api.webBridgeEntry(result?.url);
+      if (!entry) throw new Error('服务器未返回有效的工作台登录凭证，请稍后重试');
+      wx.navigateTo({url: '/pages/web/index?entry=' + encodeURIComponent(entry)});
     });
   },
   onShareAppMessage(event) {
