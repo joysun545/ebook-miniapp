@@ -4,9 +4,9 @@
 
 ## 在微信开发者工具导入
 
-1. 导入本仓库根目录，填写实际使用的微信小程序 AppID。仓库的 `touristappid` 只用于导入预览。
+1. 导入本仓库根目录，选择项目已配置的 JSEBook AppID `wxb86b724a2679ec4e`。
 2. 在微信公众平台配置 `https://ebook.joysundigitech.com` 为 request 合法域名。工作台还需要把同一主机配置为 web-view 业务域名，并按微信后台要求完成域名验证。
-3. 在 E·BOOK 服务器确保 `WX_APPID`、`WX_SECRET` 所对应的小程序与开发者工具的一致。沿用旧小程序 AppID，且旧 E·BOOK 账号已保存该 AppID 范围内的 OpenID 时，会直接识别已有账号。AppSecret 仅用于后端。
+3. 在 E·BOOK 服务器配置与 JSEBook 对应的 `EBOOK_MINIAPP_APPID`、`EBOOK_MINIAPP_SECRET`。AppSecret 仅用于后端。新 AppID 的微信身份与旧应用分别识别。
 
 ## 在电脑端扫码登录
 
