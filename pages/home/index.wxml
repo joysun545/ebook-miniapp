@@ -13,7 +13,8 @@
       <button class="text-button" bindtap="signOut" disabled="{{working}}">退出</button>
     </view>
     <button wx:if="{{account.admin}}" class="primary studio" bindtap="openAdmin">超级管理员工作台</button>
-    <button wx:else class="secondary studio" bindtap="openWeb" disabled="{{working}}">{{account.can_create_books ? '打开创作工作台' : '申请创作权限'}}</button>
+    <button wx:elif="{{account.can_create_books}}" class="secondary studio" bindtap="openWeb" disabled="{{working}}">打开创作工作台</button>
+    <navigator wx:else class="secondary apply-link" url="/pages/apply/index">申请创作权限</navigator>
     <block wx:if="{{!account.admin}}">
       <view class="list-heading">我的画册</view>
       <input class="search" value="{{query}}" placeholder="搜索画册" bindinput="search" />

@@ -17,3 +17,4 @@
 .details,.text-button{font-size:25rpx}
 .actions{display:flex;gap:8rpx}
 .text-button{background:transparent;color:#285342;margin:0;padding:10rpx}
+.apply-link {margin:16rpx 0;text-align:center}

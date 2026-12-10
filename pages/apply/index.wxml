@@ -1,0 +1,21 @@
+<view class="application">
+  <view class="heading">申请创作权限</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <button wx:if="{{!loaded}}" class="secondary" bindtap="load" loading="{{busy}}" disabled="{{busy}}">加载申请状态</button>
+  <view wx:elif="{{creator || application.status === 'approved'}}" class="panel">创作权限已开通</view>
+  <view wx:elif="{{application.status === 'pending'}}" class="panel">
+    <view>申请已提交，等待审核</view>
+    <view class="muted">{{application.company_name}}</view>
+    <button class="secondary" bindtap="load" disabled="{{busy}}">刷新审核状态</button>
+  </view>
+  <form wx:else class="panel" bindsubmit="submit">
+    <view wx:if="{{application.status === 'rejected'}}" class="error">申请已退回：{{application.reason}}</view>
+    <label>企业名称<input name="company_name" value="{{fields.company_name}}" maxlength="200" disabled="{{busy}}" /></label>
+    <label>联系人<input name="contact_name" value="{{fields.contact_name}}" maxlength="80" disabled="{{busy}}" /></label>
+    <label>联系电话<input name="phone" value="{{fields.phone}}" maxlength="32" disabled="{{busy}}" /></label>
+    <view class="muted">营业执照（JPG 或 PNG，最大 5 MB）</view>
+    <image wx:if="{{image}}" src="{{image}}" mode="aspectFit" />
+    <button type="default" class="secondary" bindtap="choose" disabled="{{busy}}">{{image ? '更换营业执照' : '选择营业执照'}}</button>
+    <button class="primary submit" form-type="submit" loading="{{busy}}" disabled="{{busy}}">提交申请</button>
+  </form>
+</view>
