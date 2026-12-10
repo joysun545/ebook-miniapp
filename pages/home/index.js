@@ -72,13 +72,13 @@ Page({
     if (this.data.account?.admin) wx.navigateTo({url: '/pages/admin/index'});
   },
   openWeb(event) {
-    return this.run(async () => {
-      const book = event.currentTarget.dataset.id;
-      const result = await api.request('bridge/', {method: 'POST', data: {client: 'miniapp', ...(book ? {book} : {})}});
-      const entry = api.webBridgeEntry(result?.url);
-      if (!entry) throw new Error('服务器未返回有效的工作台登录凭证，请稍后重试');
-      wx.navigateTo({url: '/pages/web/index?entry=' + encodeURIComponent(entry)});
-    });
+    const book = event.currentTarget.dataset.id;
+    const query = book ? '?book=' + encodeURIComponent(book) : '';
+    return this.run(() => new Promise((resolve, reject) => wx.navigateTo({
+      url: '/pages/web/index' + query,
+      success: resolve,
+      fail: () => reject(new Error('无法打开创作工作台')),
+    })));
   },
   onShareAppMessage(event) {
     const key = event.target?.dataset.share;
