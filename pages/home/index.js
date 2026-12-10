@@ -1,4 +1,5 @@
 const api = require('../../lib/api');
+const card = require('../../lib/share');
 
 const pcCode = /^EBOOK-PC:([a-f0-9]{32})$/;
 const modal = options => new Promise((resolve, reject) => wx.showModal({
@@ -82,9 +83,7 @@ Page({
   },
   onShareAppMessage(event) {
     const key = event.target?.dataset.share;
-    return api.uuid.test(key || '') ? {
-      title: event.target.dataset.title,
-      path: '/pages/reader/index?share=' + key,
-    } : {title: 'E·BOOK 企业画册', path: '/pages/home/index'};
+    const book = this.data.rows.find(row => row.share === key);
+    return card.message(key, book?.title, card.cover(book, key));
   },
 });

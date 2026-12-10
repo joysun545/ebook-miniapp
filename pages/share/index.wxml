@@ -1,0 +1,10 @@
+<view class="share-page">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:elif="{{!ready}}" class="muted">正在准备分享…</view>
+  <block wx:else>
+    <image wx:if="{{cover}}" class="cover" src="{{cover}}" mode="aspectFit" />
+    <view class="title">{{title}}</view>
+    <button class="primary" open-type="share">分享给微信好友</button>
+    <button class="secondary" bindtap="copy">复制网页链接</button>
+  </block>
+</view>

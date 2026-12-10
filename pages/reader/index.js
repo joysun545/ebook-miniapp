@@ -1,4 +1,5 @@
 const api = require('../../lib/api');
+const card = require('../../lib/share');
 
 Page({
   data: {book: null, active: 0, windowPages: [], error: '', fullscreen: false, loggedIn: false, busy: false},
@@ -68,7 +69,7 @@ Page({
   },
   onShareAppMessage() {
     return this.data.loggedIn && api.token() && this.share
-      ? {title: this.data.book?.title || 'E·BOOK 画册', path: '/pages/reader/index?share=' + this.share}
+      ? card.message(this.share, this.data.book?.title, card.cover(this.data.book))
       : {title: 'E·BOOK 企业画册', path: '/pages/home/index'};
   },
 });
