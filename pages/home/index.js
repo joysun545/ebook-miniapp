@@ -74,7 +74,7 @@ Page({
   openWeb(event) {
     return this.run(async () => {
       const book = event.currentTarget.dataset.id;
-      const result = await api.request('bridge/', {method: 'POST', data: book ? {book} : {}});
+      const result = await api.request('bridge/', {method: 'POST', data: {client: 'miniapp', ...(book ? {book} : {})}});
       const entry = api.webBridgeEntry(result?.url);
       if (!entry) throw new Error('服务器未返回有效的工作台登录凭证，请稍后重试');
       wx.navigateTo({url: '/pages/web/index?entry=' + encodeURIComponent(entry)});
