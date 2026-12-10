@@ -10,12 +10,12 @@
   </view>
   <form wx:else class="panel" bindsubmit="submit">
     <view wx:if="{{application.status === 'rejected'}}" class="error">申请已退回：{{application.reason}}</view>
-    <label>企业名称<input name="company_name" value="{{fields.company_name}}" maxlength="200" disabled="{{busy}}" /></label>
-    <label>联系人<input name="contact_name" value="{{fields.contact_name}}" maxlength="80" disabled="{{busy}}" /></label>
-    <label>联系电话<input name="phone" value="{{fields.phone}}" maxlength="32" disabled="{{busy}}" /></label>
     <view class="muted">营业执照（JPG 或 PNG，最大 5 MB）</view>
     <image wx:if="{{image}}" src="{{image}}" mode="aspectFit" />
-    <button type="default" class="secondary" bindtap="choose" disabled="{{busy}}">{{image ? '更换营业执照' : '选择营业执照'}}</button>
-    <button class="primary submit" form-type="submit" loading="{{busy}}" disabled="{{busy}}">提交申请</button>
+    <button type="default" class="secondary" bindtap="choose" disabled="{{busy}}">{{image ? '更换或重新识别营业执照' : '选择营业执照'}}</button>
+    <view class="company">企业名称 · {{companyName || '上传执照后自动识别'}}</view>
+    <label>联系人<input name="contact_name" value="{{fields.contact_name}}" maxlength="80" disabled="{{busy}}" /></label>
+    <label>联系电话<input name="phone" value="{{fields.phone}}" maxlength="32" disabled="{{busy}}" /></label>
+    <button class="primary submit" form-type="submit" loading="{{busy}}" disabled="{{busy || !proof}}">提交申请</button>
   </form>
 </view>
