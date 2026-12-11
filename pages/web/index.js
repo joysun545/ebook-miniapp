@@ -4,8 +4,10 @@ Page({
   data: {entry: '', loading: true, error: ''},
   onLoad(options) {
     this.book = options.book || '';
+    this.section = options.section || '';
     this.retry = options.retry === '1';
-    if (this.book && !api.uuid.test(this.book)) {
+    if ((this.book && !api.uuid.test(this.book)) ||
+        (this.section && !['backgrounds', 'profile'].includes(this.section))) {
       this.setData({loading: false, error: '画册入口无效，请返回重试。'});
       return;
     }
@@ -15,7 +17,8 @@ Page({
     this.setData({loading: true, error: ''});
     try {
       const result = await api.request('bridge/', {
-        method: 'POST', data: {client: 'miniapp', ...(this.book ? {book: this.book} : {})},
+        method: 'POST', data: {client: 'miniapp', ...(this.book ? {book: this.book} : {}),
+          ...(this.section ? {section: this.section} : {})},
       });
       const ticket = api.webBridgeEntry(result?.url);
       if (!ticket) throw new Error('无法取得工作台登录凭证，请返回重试。');

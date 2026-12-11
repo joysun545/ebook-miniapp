@@ -1,38 +1,68 @@
-<view class="screen">
-  <view class="brand">E·BOOK</view>
-  <view class="headline">企业画册</view>
-  <view class="muted tag">制作、阅读与分享企业介绍和产品目录。</view>
-  <view class="tools">
-    <button wx:if="{{!account}}" class="primary" bindtap="signIn" loading="{{working}}" disabled="{{working}}">微信登录</button>
-    <button class="secondary" bindtap="scan" disabled="{{working}}">扫一扫登录电脑</button>
+<view class="{{account ? 'signed-in' : 'signed-out'}}">
+  <view class="header">
+    <view class="header-inner">
+      <text class="brand">E<text class="brand-dot">·</text>BOOK</text>
+      <button wx:if="{{!account}}" class="login" bindtap="signIn" loading="{{working}}" disabled="{{working}}">登录/注册</button>
+      <view wx:else class="nav">
+        <button class="nav-button scan" bindtap="scan" disabled="{{working}}" aria-label="扫一扫登录电脑">
+          <view class="scan-icon" aria-hidden="true"><view class="scan-line"></view></view>
+        </button>
+        <button wx:if="{{!account.admin}}" class="nav-button" bindtap="openShelf">我的画册</button>
+        <button wx:if="{{account.can_create_books}}" class="nav-button outlined" data-section="backgrounds" bindtap="openWeb">背景素材库</button>
+        <button class="nav-button identity" data-section="profile" bindtap="openWeb" aria-label="个人中心">
+          <image wx:if="{{account.avatar_url}}" class="avatar" src="{{account.avatar_url}}" mode="aspectFill" />
+          <view wx:else class="avatar avatar-placeholder">{{account.name ? account.name[0] : '用'}}</view>
+          <text class="account-name">{{account.name}}</text><text class="profile-hint">个人中心 ›</text>
+        </button>
+        <button class="nav-button" bindtap="signOut" disabled="{{working}}">退出</button>
+      </view>
+    </view>
   </view>
   <view wx:if="{{error}}" class="error notice">{{error}}</view>
-  <block wx:if="{{account}}">
-    <view class="account">
-      <text>{{account.name}}</text>
-      <button class="text-button" bindtap="signOut" disabled="{{working}}">退出</button>
+  <view wx:if="{{!account}}" class="hero">
+    <view class="hero-title"><view>让企业形象，</view><view>跃然页上。</view></view>
+    <view class="hero-caption">自制企业电子画册，展示品牌与产品。</view>
+    <image class="hero-image" src="/assets/corporate-catalogs.webp" mode="widthFix" />
+  </view>
+  <view wx:elif="{{account.admin}}" class="shelf">
+    <button class="primary" bindtap="openAdmin">超级管理员工作台</button>
+  </view>
+  <view wx:else class="shelf" id="shelf">
+    <view class="shelf-head">
+      <view>
+        <view class="headline">企业画册</view>
+        <view class="muted tag">制作和管理企业介绍、产品目录与案例画册。</view>
+      </view>
+      <view class="shelf-tools">
+        <input class="search" value="{{query}}" placeholder="搜索画册" bindinput="search" />
+        <button wx:if="{{account.can_create_books}}" class="create" bindtap="createBook" disabled="{{working}}">＋ 创建画册</button>
+        <navigator wx:else class="create" url="/pages/apply/index">申请创作权限</navigator>
+      </view>
     </view>
-    <button wx:if="{{account.admin}}" class="primary studio" bindtap="openAdmin">超级管理员工作台</button>
-    <button wx:elif="{{account.can_create_books}}" class="secondary studio" bindtap="openWeb" disabled="{{working}}">打开创作工作台</button>
-    <navigator wx:else class="secondary apply-link" url="/pages/apply/index">申请创作权限</navigator>
-    <block wx:if="{{!account.admin}}">
-      <view class="list-heading">我的画册</view>
-      <input class="search" value="{{query}}" placeholder="搜索画册" bindinput="search" />
-      <view wx:if="{{!rows.length && !working}}" class="muted notice">{{query ? '未找到画册' : '已读和创作的画册会显示在这里'}}</view>
-      <view class="grid">
+    <view class="summary">
+      <text>我的画册 <text class="count">{{total}}</text> 本</text>
+      <text wx:if="{{quota}}" class="muted quota">{{quota}}</text>
+    </view>
+    <view wx:if="{{!rows.length && !working}}" class="muted empty">{{query ? '未找到画册' : '已读和创作的画册会显示在这里'}}</view>
+    <scroll-view class="shelf-scroll" scroll-x wx:if="{{rows.length}}">
+      <view class="cards">
         <view class="card" wx:for="{{rows}}" wx:key="id">
-          <button class="cover" data-id="{{item.id}}" data-share="{{item.share}}" bindtap="read" aria-label="阅读{{item.title}}">
+          <button wx:if="{{item.owned && !item.units && account.can_create_books}}" class="cover" data-id="{{item.id}}" bindtap="openWeb">＋ 图片成书</button>
+          <button wx:else class="cover" data-id="{{item.id}}" data-share="{{item.share}}" bindtap="read" aria-label="阅读{{item.title}}">
             <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" lazy-load />
             <text wx:else>画册</text>
           </button>
-          <view class="title">{{item.title}}</view>
-          <view class="muted details">{{item.units}} 页 · {{item.published ? '已发布' : '草稿'}}</view>
+          <view class="card-meta">
+            <text class="title">{{item.title}}</text>
+            <text class="muted details">{{item.units}} 页 · {{item.published ? '已发布' : '草稿'}}</text>
+          </view>
           <view class="actions">
-            <button wx:if="{{item.owned && account.can_create_books}}" class="text-button" data-id="{{item.id}}" bindtap="openWeb">编辑</button>
-            <button wx:if="{{item.share}}" class="text-button" open-type="share" data-share="{{item.share}}" data-title="{{item.title}}">分享</button>
+            <button wx:if="{{item.owned && account.can_create_books}}" data-id="{{item.id}}" bindtap="openWeb">编辑</button>
+            <button open-type="share" data-share="{{item.share}}" disabled="{{!item.share}}">分享</button>
+            <button wx:if="{{item.owned}}" data-id="{{item.id}}" bindtap="deleteBook" disabled="{{working}}">删除</button>
           </view>
         </view>
       </view>
-    </block>
-  </block>
+    </scroll-view>
+  </view>
 </view>

@@ -5,6 +5,20 @@ const pcCode = /^EBOOK-PC:([a-f0-9]{32})$/;
 const modal = options => new Promise((resolve, reject) => wx.showModal({
   ...options, success: result => resolve(result.confirm), fail: reject,
 }));
+function absoluteImage(value) {
+  return value?.startsWith('/') ? api.origin + value : value;
+}
+
+function quotaLabel(account) {
+  const {capacity, usage} = account;
+  if (!account.can_create_books || !capacity || !usage) return '';
+  const tier = capacity.code === 'trial' ? '24小时试用' : capacity.code + '级权限';
+  const expiry = capacity.expires_at ? new Date(capacity.expires_at).toLocaleString('zh-CN') : '';
+  const status = !capacity.active ? '已冻结' : !account.usable ? '已超容量' : '';
+  return [tier, usage.books + '/' + capacity.books + ' 本', usage.pages + '/' + capacity.pages + ' 页', expiry, status]
+    .filter(Boolean).join(' · ');
+}
+
 const camera = () => new Promise(resolve => wx.scanCode({
   onlyFromCamera: true, scanType: ['qrCode'],
   success: result => resolve(result.result || ''),
@@ -12,7 +26,7 @@ const camera = () => new Promise(resolve => wx.scanCode({
 }));
 
 Page({
-  data: {account: null, rows: [], query: '', working: false, error: ''},
+  data: {account: null, rows: [], total: 0, quota: '', query: '', working: false, error: ''},
   onShow() { if (api.token()) void this.run(() => this.refresh()); },
   async run(action) {
     if (this.data.working) return;
@@ -28,11 +42,11 @@ Page({
   signOut() {
     api.clear();
     this.all = [];
-    this.setData({account: null, rows: [], query: '', error: ''});
+    this.setData({account: null, rows: [], total: 0, quota: '', query: '', error: ''});
   },
   async refresh() {
     const account = await api.request('me/');
-    this.setData({account});
+    this.setData({account: {...account, avatar_url: absoluteImage(account.avatar_url)}, quota: quotaLabel(account)});
     this.all = account.admin ? [] : (await api.request('books/')).books;
     this.filter(this.data.query);
   },
@@ -41,10 +55,10 @@ Page({
     const rows = (this.all || []).filter(book => book.title.toLowerCase().includes(query.trim().toLowerCase()))
       .map(book => ({
         ...book,
-        cover: book.cover?.startsWith('/') ? api.origin + book.cover : book.cover,
+        cover: absoluteImage(book.cover),
         units: book.pages.reduce((total, page) => total + (page.spread ? 2 : 1), 0),
       }));
-    this.setData({rows, query});
+    this.setData({rows, query, total: (this.all || []).length});
   },
   scan() {
     return this.run(async () => {
@@ -72,14 +86,46 @@ Page({
   openAdmin() {
     if (this.data.account?.admin) wx.navigateTo({url: '/pages/admin/index'});
   },
+  openShelf() {
+    wx.pageScrollTo({selector: '#shelf', duration: 200});
+  },
   openWeb(event) {
-    const book = event.currentTarget.dataset.id;
-    const query = book ? '?book=' + encodeURIComponent(book) : '';
-    return this.run(() => new Promise((resolve, reject) => wx.navigateTo({
+    const {id, section} = event.currentTarget.dataset;
+    return this.run(() => this.openEditor(id, section));
+  },
+  createBook() {
+    return this.run(async () => {
+      const book = await api.request('books/', {method: 'POST', data: {title: '未命名电子书'}});
+      try {
+        await this.openEditor(book.id);
+      } catch (error) {
+        await this.refresh();
+        throw error;
+      }
+    });
+  },
+  openEditor(book, section) {
+    const query = book ? '?book=' + encodeURIComponent(book) :
+      section ? '?section=' + encodeURIComponent(section) : '';
+    return new Promise((resolve, reject) => wx.navigateTo({
       url: '/pages/web/index' + query,
       success: resolve,
-      fail: () => reject(new Error('无法打开创作工作台')),
-    })));
+      fail: () => reject(new Error('无法打开该页面，请重试')),
+    }));
+  },
+  deleteBook(event) {
+    return this.run(async () => {
+      const book = this.data.rows.find(row => row.id === event.currentTarget.dataset.id);
+      if (!book?.owned) return;
+      const approved = await modal({
+        title: '删除画册',
+        content: '确定删除“' + book.title + '”？原分享链接将失效。',
+        confirmText: '删除',
+      });
+      if (!approved) return;
+      await api.request('books/' + book.id + '/', {method: 'DELETE', data: {revision: book.revision}});
+      await this.refresh();
+    });
   },
   onShareAppMessage(event) {
     const key = event.target?.dataset.share;
