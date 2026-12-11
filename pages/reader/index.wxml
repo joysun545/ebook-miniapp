@@ -6,7 +6,6 @@
     <button class="control" bindtap="zoomOut" aria-label="缩小">−</button>
     <button class="control" bindtap="zoomIn" aria-label="放大">＋</button>
     <button class="control" bindtap="resetZoom">复位</button>
-    <text class="layout-label">单页阅读</text>
   </view>
   <scroll-view wx:if="{{directory && !fullscreen}}" class="directory" scroll-y>
     <button wx:for="{{directory}}" wx:key="index" class="control" bindtap="jump" data-index="{{item.index}}">{{item.title}}</button>
@@ -31,7 +30,7 @@
     <text class="progress">图片 {{active + 1}} / {{book.pages.length}}</text>
     <button class="control" bindtap="next" disabled="{{active === book.pages.length - 1}}">下一页 →</button>
     <button wx:if="{{book.share && loggedIn}}" class="control" open-type="share">分享</button>
-    <button wx:elif="{{book.share}}" class="control" bindtap="signIn" loading="{{busy}}">微信登录后分享</button>
+    <button wx:elif="{{book.share}}" class="control" bindtap="signIn" disabled="{{busy}}" aria-label="微信登录后分享">{{busy ? '登录中' : '分享'}}</button>
     <button class="control full" bindtap="fullscreen">全屏阅读</button>
   </view>
   <view wx:if="{{!fullscreen}}" class="hint">左右滑动翻页 · 跨页图完整显示</view>
