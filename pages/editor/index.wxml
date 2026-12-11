@@ -4,7 +4,7 @@
     <view class="bar">
       <button bindtap="back" disabled="{{busy}}">← 书架</button>
       <input value="{{book.title}}" maxlength="100" bindinput="title" disabled="{{busy}}" aria-label="画册名称" />
-      <button bindtap="save" disabled="{{busy || !dirty}}">{{busy ? (progress || '处理中…') : dirty ? '待保存' : '已保存'}}</button>
+      <text class="save-state" bindtap="save" aria-label="保存状态">{{busy ? (progress || '处理中…') : dirty ? '待保存…' : '已保存'}}</text>
       <view class="bar-actions">
         <button bindtap="preview" disabled="{{busy || !book.pages.length}}">预览</button>
         <button class="green" bindtap="publish" disabled="{{busy || !book.pages.length}}">发布 / 更新</button>
@@ -28,7 +28,7 @@
         <image wx:if="{{sceneBackground}}" class="backdrop" src="{{source}}" mode="aspectFill" />
         <view wx:if="{{sceneBackground && overlay}}" class="shade" style="background:{{overlay}};opacity:{{book.settings.background.tint}};" />
         <view wx:if="{{!page}}" class="muted empty">上传第一张图片<text>开始创作你的电子书</text></view>
-        <view wx:else class="paper" style="aspect-ratio:{{ratio}};max-width:{{paperWidth}}%;">
+        <view wx:else class="paper" style="aspect-ratio:{{ratio}};max-width:min({{paperWidth}}%, calc(var(--canvas-paper-height, 64vh) * {{ratio}}));">
           <image wx:if="{{paperBackground}}" class="backdrop" src="{{source}}" mode="aspectFill" />
           <view wx:if="{{paperBackground && overlay}}" class="shade" style="background:{{overlay}};opacity:{{book.settings.background.tint}};" />
           <view class="picture" style="inset:{{paperBackground ? book.settings.background.padding : 0}}%;">

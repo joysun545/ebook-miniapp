@@ -1,25 +1,41 @@
-<view wx:if="{{book}}" class="reader {{fullscreen ? 'fullscreen' : ''}}">
-  <view wx:if="{{!fullscreen}}" class="toolbar">
+<view wx:if="{{book}}" class="reader {{fullscreen ? 'fullscreen' : ''}}" style="background-color:{{sceneColor || '#e7e8e1'}}">
+  <view wx:if="{{!fullscreen}}" class="readerbar">
+    <button class="control" bindtap="back">← 返回</button>
     <text class="book-title">{{book.title}}</text>
     <button class="control" bindtap="toc">目录</button>
-    <button class="control" bindtap="fullscreen">沉浸阅读</button>
+    <button class="control" bindtap="zoomOut" aria-label="缩小">−</button>
+    <button class="control" bindtap="zoomIn" aria-label="放大">＋</button>
+    <button class="control" bindtap="resetZoom">复位</button>
+    <text class="layout-label">单页阅读</text>
   </view>
   <scroll-view wx:if="{{directory && !fullscreen}}" class="directory" scroll-y>
     <button wx:for="{{directory}}" wx:key="index" class="control" bindtap="jump" data-index="{{item.index}}">{{item.title}}</button>
   </scroll-view>
-  <swiper class="canvas" bindchange="swipe" current="{{windowIndex}}">
+  <image wx:if="{{book.background_render.image_url && book.background_render.scope !== 'page'}}" class="scene" src="{{book.background_render.image_url}}" mode="aspectFill" />
+  <swiper class="canvas" bindchange="swipe" current="{{windowIndex}}" disable-touch="{{zoom > 1}}">
     <swiper-item wx:for="{{windowPages}}" wx:key="id">
-      <image class="sheet" src="{{item.image_url}}" mode="aspectFit" />
+      <movable-area class="viewport">
+        <movable-view class="pan" direction="{{zoom > 1 ? 'all' : 'none'}}" x="{{panX}}" y="{{panY}}" scale scale-min="1" scale-max="4" scale-value="{{index === windowIndex ? zoom : 1}}" bindscale="pinch">
+          <view class="sheet" style="width:{{item.width}}px;height:{{item.height}}px;background-color:{{book.background_render.scope !== 'scene' ? item.color : '#fff'}}">
+            <image wx:if="{{book.background_render.image_url && book.background_render.scope !== 'scene'}}" class="sheet-background" src="{{book.background_render.image_url}}" mode="aspectFill" />
+            <view class="sheet-content" style="inset:{{book.background_render.scope !== 'scene' ? (book.background_render.padding || 0) : 0}}%;">
+              <image class="sheet-image" src="{{item.image_url}}" mode="{{item.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
+            </view>
+          </view>
+        </movable-view>
+      </movable-area>
     </swiper-item>
   </swiper>
-  <view wx:if="{{!fullscreen}}" class="toolbar">
-    <button class="control" bindtap="prev" disabled="{{active === 0}}">上一页</button>
-    <text>{{active + 1}} / {{book.pages.length}}</text>
-    <button class="control" bindtap="next" disabled="{{active === book.pages.length - 1}}">下一页</button>
+  <view wx:if="{{!fullscreen}}" class="readerfooter">
+    <button class="control" bindtap="prev" disabled="{{active === 0}}">← 上一页</button>
+    <text class="progress">图片 {{active + 1}} / {{book.pages.length}}</text>
+    <button class="control" bindtap="next" disabled="{{active === book.pages.length - 1}}">下一页 →</button>
     <button wx:if="{{book.share && loggedIn}}" class="control" open-type="share">分享</button>
     <button wx:elif="{{book.share}}" class="control" bindtap="signIn" loading="{{busy}}">微信登录后分享</button>
+    <button class="control full" bindtap="fullscreen">全屏阅读</button>
   </view>
-  <button wx:else class="exit" bindtap="fullscreen">退出沉浸阅读</button>
+  <view wx:if="{{!fullscreen}}" class="hint">左右滑动翻页 · 跨页图完整显示</view>
+  <button wx:else class="control exit" bindtap="fullscreen">退出全屏</button>
 </view>
 <view wx:if="{{error}}" class="error status">{{error}}</view>
 <view wx:elif="{{!book}}" class="muted status">正在载入画册…</view>

@@ -1,10 +1,22 @@
-.reader{height:100vh;display:flex;flex-direction:column;background:#203930}
-.toolbar{padding:12rpx 16rpx;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12rpx;background:#f2f3ed;font-size:26rpx}
-.book-title{flex:1;min-width:180rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.control{font-size:24rpx;padding:12rpx 16rpx;margin:0;background:#fff;color:#234334;border-radius:10rpx}
-.canvas{flex:1;min-height:0;width:100%}
-.sheet{width:100%;height:100%}
-.directory{max-height:25vh;background:#f2f3ed}
+.reader{height:100vh;display:flex;flex-direction:column;background:#e7e8e1;color:#26372e;position:relative}
+.readerbar,.readerfooter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.readerbar{padding:10px;background:#ffffffec}
+.readerfooter{padding:10px;justify-content:center;gap:6px 12px}
+.book-title{flex:1;min-width:48px;max-width:40%;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+.control{margin:0;padding:6px 8px;background:#fff;color:#26372e;border:1px solid #dce2d9;border-radius:8px;font-size:12px}
+.control[disabled]{opacity:.4}.progress,.layout-label,.hint{font-size:12px}
+.layout-label,.hint{color:#536459}.hint{text-align:center;padding:0 8px 12px;position:relative;z-index:1}
+.full{min-height:36px;background:#f6faf5;border-color:#b5c9b9;color:#264c37}
+.canvas{flex:1;min-height:0;width:100%;position:relative}
+.scene,.sheet-background{position:absolute;inset:0;width:100%;height:100%}
+.viewport,.pan{width:100%;height:100%}
+.pan{display:flex;align-items:center;justify-content:center}
+.sheet{position:relative;background:#fff;box-shadow:0 8px 26px rgba(24,42,32,.18);overflow:hidden}
+.sheet-content{position:absolute;inset:0}.sheet-image{display:block;width:100%;height:100%}
+.directory{max-height:25vh;background:#fafbf8;position:relative;z-index:1}
 .directory button{width:100%;text-align:left}
-.exit{position:fixed;right:18rpx;bottom:calc(16rpx + env(safe-area-inset-bottom));font-size:24rpx;background:#162e29bb;color:#fff}
-.status{margin:30rpx}
+.exit{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;min-height:36px;background:#162e29ce;color:#fff;border-color:#ffffff70}
+.status{margin:18px}
+@media(max-width:390px){
+  .readerbar{gap:5px}.readerfooter{column-gap:5px}.readerfooter .control{padding-inline:6px}
+}

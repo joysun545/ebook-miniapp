@@ -2,7 +2,7 @@ const api = require('../../lib/api');
 const card = require('../../lib/share');
 
 Page({
-  data: {book: null, active: 0, windowPages: [], error: '', fullscreen: false, loggedIn: false, busy: false},
+  data: {book: null, active: 0, windowPages: [], error: '', fullscreen: false, loggedIn: false, busy: false, zoom: 1, viewport: {width: 0, height: 0}},
   onLoad({book, share}) {
     const key = share || book || '';
     if (!api.uuid.test(key)) {
@@ -15,6 +15,15 @@ Page({
     if (!api.token()) wx.hideShareMenu();
     void this.load();
   },
+  onReady() { this.measure(); },
+  onResize() { this.measure(); },
+  measure() {
+    wx.createSelectorQuery().in(this).select('.canvas').boundingClientRect(rect => {
+      if (!rect?.width || !rect.height) return;
+      this.setData({viewport: {width: rect.width, height: rect.height}});
+      if (this.data.book) this.move(this.data.active, false);
+    }).exec();
+  },
   onUnload() { clearTimeout(this.refreshTimer); },
   async load(refresh = false) {
     try {
@@ -23,7 +32,8 @@ Page({
       const index = Math.min(this.data.active, book.pages.length - 1);
       this.setData({book, error: ''});
       if (!refresh) wx.setNavigationBarTitle({title: book.title});
-      this.move(index);
+      this.move(index, !refresh);
+      this.measure();
       clearTimeout(this.refreshTimer);
       if (!this.share) this.refreshTimer = setTimeout(() => this.load(true), 240000);
       if (this.share && api.token() && !refresh) void this.record();
@@ -37,18 +47,47 @@ Page({
       if (error.status === 401) { this.setData({loggedIn: false}); wx.hideShareMenu(); }
     }
   },
-  move(index) {
-    const pages = this.data.book.pages;
+  move(index, reset = true) {
+    const {book, viewport, fullscreen} = this.data;
+    const pages = book.pages;
     if (!Number.isInteger(index) || index < 0 || index >= pages.length) return;
     const first = Math.max(0, Math.min(index - 1, pages.length - 3));
-    this.setData({active: index, windowPages: pages.slice(first, first + 3), windowStart: first, windowIndex: index - first});
+    const [w, h] = (book.settings?.ratio || '3:4').split(':').map(Number);
+    const background = book.background_render || {};
+    const windowPages = pages.slice(first, first + 3).map((page, offset) => {
+      const ratio = (w > 0 && h > 0 ? w / h : .75) * (page.spread ? 2 : 1);
+      const width = Math.max(1, Math.min(viewport.width - (fullscreen ? 0 : 40),
+        (viewport.height - (fullscreen ? 0 : 34)) * ratio));
+      const colors = background.colors?.[first + offset];
+      return {...page, width, height: width / ratio, color: colors?.[0] || background.base_color || ''};
+    });
+    this.setData({
+      active: index, windowPages, windowStart: first, windowIndex: index - first,
+      ...(reset ? {zoom: 1, panX: 0, panY: 0} : {}),
+      sceneColor: background.scope === 'page' ? '' : windowPages[index - first]?.color,
+    });
+  },
+  zoomIn() { this.setData({zoom: Math.min(4, this.data.zoom + .5)}); },
+  zoomOut() {
+    const zoom = Math.max(1, this.data.zoom - .5);
+    this.setData(zoom === 1 ? {zoom, panX: 0, panY: 0} : {zoom});
+  },
+  pinch(event) {
+    if (event.detail.source === 'touch' || event.detail.source === 'scale') {
+      this.setData({zoom: event.detail.scale, panX: event.detail.x, panY: event.detail.y});
+    }
+  },
+  resetZoom() { this.setData({zoom: 1, panX: 0, panY: 0}); },
+  back() {
+    if (getCurrentPages().length > 1) wx.navigateBack();
+    else wx.reLaunch({url: '/pages/home/index'});
   },
   swipe(event) {
     if (event.detail.source === 'touch') this.move(this.data.windowStart + event.detail.current);
   },
   prev() { this.move(this.data.active - 1); },
   next() { this.move(this.data.active + 1); },
-  fullscreen() { this.setData({fullscreen: !this.data.fullscreen}); },
+  fullscreen() { this.setData({fullscreen: !this.data.fullscreen, directory: null}, () => this.measure()); },
   toc() {
     const withTitles = this.data.book.pages.map((page, index) => ({title: page.title, index})).filter(page => page.title);
     if (!withTitles.length) { wx.showToast({title: '暂无目录', icon: 'none'}); return; }
@@ -65,7 +104,7 @@ Page({
       if (loggedIn) { wx.showShareMenu(); await this.record(); }
     } catch (error) {
       wx.showToast({title: error.message, icon: 'none'});
-    } finally { this.setData({busy: false}); }
+    } finally { this.setData({busy: false, zoom: 1, viewport: {width: 0, height: 0}}); }
   },
   onShareAppMessage() {
     return this.data.loggedIn && api.token() && this.share
