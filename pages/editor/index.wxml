@@ -1,0 +1,86 @@
+<view class="editor">
+  <view wx:if="{{error}}" class="error message">{{error}} <button wx:if="{{!book}}" bindtap="reload">重新加载</button></view>
+  <block wx:if="{{book}}">
+    <view class="bar">
+      <button bindtap="back" disabled="{{busy}}">← 书架</button>
+      <input value="{{book.title}}" maxlength="100" bindinput="title" disabled="{{busy}}" aria-label="画册名称" />
+      <button bindtap="save" disabled="{{busy || !dirty}}">{{busy ? (progress || '处理中…') : dirty ? '待保存' : '已保存'}}</button>
+      <view class="bar-actions">
+        <button bindtap="preview" disabled="{{busy || !book.pages.length}}">预览</button>
+        <button class="green" bindtap="publish" disabled="{{busy || !book.pages.length}}">发布 / 更新</button>
+        <button bindtap="share" disabled="{{busy || !book.share}}">分享</button>
+        <button data-revoke="{{true}}" bindtap="publish" disabled="{{busy || !book.share}}">撤销发布</button>
+      </view>
+    </view>
+    <view class="columns">
+      <view class="panel pages">
+        <button class="green" bindtap="upload" disabled="{{busy}}">＋ 上传图片</button>
+        <text class="muted">一张图片一页 · 可批量上传</text>
+        <scroll-view class="thumbs" scroll-y scroll-x>
+          <view class="thumb-list">
+            <button wx:for="{{book.pages}}" wx:key="id" data-index="{{index}}" bindtap="select" disabled="{{busy}}" class="thumb {{index === selected ? 'active' : ''}}">
+              <image src="{{thumbs[index]}}" mode="aspectFit" /><text>{{index + 1}} {{item.title}}</text>
+            </button>
+          </view>
+        </scroll-view>
+      </view>
+      <view class="canvas" style="background-color:{{sceneBackground ? sceneColor : '#e8ece3'}}">
+        <image wx:if="{{sceneBackground}}" class="backdrop" src="{{source}}" mode="aspectFill" />
+        <view wx:if="{{sceneBackground && overlay}}" class="shade" style="background:{{overlay}};opacity:{{book.settings.background.tint}};" />
+        <view wx:if="{{!page}}" class="muted empty">上传第一张图片<text>开始创作你的电子书</text></view>
+        <view wx:else class="paper" style="aspect-ratio:{{ratio}};max-width:{{paperWidth}}%;">
+          <image wx:if="{{paperBackground}}" class="backdrop" src="{{source}}" mode="aspectFill" />
+          <view wx:if="{{paperBackground && overlay}}" class="shade" style="background:{{overlay}};opacity:{{book.settings.background.tint}};" />
+          <view class="picture" style="inset:{{paperBackground ? book.settings.background.padding : 0}}%;">
+            <image src="{{pageImage}}" data-source="{{pageImage}}" bindload="imageLoaded" style="{{crop}}" mode="{{crop ? 'scaleToFill' : page.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
+          </view>
+        </view>
+      </view>
+      <view class="panel settings">
+        <view class="heading">整书设置</view>
+        <view class="group">
+          <view>成书规则 / 封二封三留白</view>
+          <checkbox-group bindchange="binding">
+            <label><checkbox value="front" checked="{{book.settings.binding.blank_front}}" disabled="{{busy}}" />封二留白</label>
+            <label><checkbox value="back" checked="{{book.settings.binding.blank_back}}" disabled="{{busy}}" />封三留白</label>
+          </checkbox-group>
+        </view>
+        <view class="group">
+          <view>背景图</view>
+          <text class="muted">{{book.settings.background.mode === 'none' ? '未使用背景' : '已使用背景'}}</text>
+          <view class="buttons"><button bindtap="background" disabled="{{busy}}">素材库 / 上传</button><button bindtap="clearBackground" disabled="{{busy}}">不使用</button></view>
+          <block wx:if="{{book.settings.background.asset}}">
+            <picker range="{{options.mode.labels}}" value="{{options.mode.index}}" data-key="mode" bindchange="setting" disabled="{{busy}}"><view class="field">{{options.mode.label}} ⌄</view></picker>
+            <view wx:if="{{book.settings.background.mode === 'gradient'}}" class="stops">
+              <view wx:for="{{book.settings.background.stops}}" wx:key="at" class="buttons">
+                <input aria-label="节点位置百分比" type="digit" value="{{item.at * 100}}" data-index="{{index}}" data-key="at" bindblur="editStop" disabled="{{busy || index === 0 || index === book.settings.background.stops.length - 1}}" />
+                <input aria-label="节点颜色" value="{{item.color}}" maxlength="7" data-index="{{index}}" data-key="color" bindblur="editStop" disabled="{{busy}}" />
+                <button wx:if="{{index > 0 && index < book.settings.background.stops.length - 1}}" data-index="{{index}}" bindtap="removeStop" disabled="{{busy}}">移除</button>
+              </view>
+              <button bindtap="addStop" disabled="{{busy || book.settings.background.stops.length >= 5}}">添加颜色节点</button>
+            </view>
+            <picker range="{{options.scope.labels}}" value="{{options.scope.index}}" data-key="scope" bindchange="setting" disabled="{{busy}}"><view class="field">{{options.scope.label}} ⌄</view></picker>
+            <label>调色强度<slider min="0" max="65" value="{{book.settings.background.tint * 100}}" data-key="tint" bindchange="backgroundSlider" disabled="{{busy}}" /></label>
+            <label>书页留白<slider min="0" max="15" value="{{book.settings.background.padding}}" data-key="padding" bindchange="backgroundSlider" disabled="{{busy}}" /></label>
+          </block>
+        </view>
+        <view class="group">
+          <label>风格色系<picker range="{{options.theme.labels}}" value="{{options.theme.index}}" data-key="theme" bindchange="setting" disabled="{{busy}}"><view class="field">{{options.theme.label}} ⌄</view></picker></label>
+          <label>页面比例<picker range="{{options.ratio.labels}}" value="{{options.ratio.index}}" data-key="ratio" bindchange="setting" disabled="{{busy}}"><view class="field">{{options.ratio.label}} ⌄</view></picker></label>
+          <label>翻页效果<picker range="{{options.effect.labels}}" value="{{options.effect.index}}" data-key="effect" bindchange="setting" disabled="{{busy}}"><view class="field">{{options.effect.label}} ⌄</view></picker></label>
+        </view>
+        <view wx:if="{{page}}" class="group">
+          <view class="heading">当前页面</view>
+          <label>目录标题<input value="{{page.title}}" maxlength="100" data-key="title" bindinput="pageField" disabled="{{busy}}" /></label>
+          <label>跨页<switch checked="{{page.spread}}" data-key="spread" bindchange="pageField" disabled="{{busy}}" /></label>
+          <picker range="{{options.fit.labels}}" value="{{options.fit.index}}" data-key="fit" bindchange="setting" disabled="{{busy}}"><view class="field">{{options.fit.label}} ⌄</view></picker>
+          <block wx:if="{{page.fit === 'cover'}}">
+            <label>水平裁切<slider value="{{page.focal_x}}" data-key="focal_x" bindchange="pageField" disabled="{{busy}}" /></label>
+            <label>垂直裁切<slider value="{{page.focal_y}}" data-key="focal_y" bindchange="pageField" disabled="{{busy}}" /></label>
+          </block>
+          <view class="buttons"><button data-dir="-1" bindtap="move" disabled="{{busy || selected === 0}}">上移</button><button data-dir="1" bindtap="move" disabled="{{busy || selected === book.pages.length - 1}}">下移</button><button bindtap="removePage" disabled="{{busy}}">删除</button></view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

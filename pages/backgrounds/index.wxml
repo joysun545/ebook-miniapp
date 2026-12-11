@@ -1,0 +1,33 @@
+<view class="layout">
+  <view class="top"><view class="heading">背景素材库</view><button wx:if="{{canUpload && styles.length > 1}}" class="primary" bindtap="newUpload" disabled="{{busy}}">＋ 上传背景</button></view>
+  <view class="controls">
+    <button wx:for="{{scopes}}" wx:key="id" data-key="scope" data-value="{{item.value}}" bindtap="filter" disabled="{{busy}}" class="{{scope === item.value ? 'active' : ''}}">{{item.name}}</button>
+    <picker range="{{styles}}" range-key="name" value="{{styleIndex}}" data-key="styleIndex" bindchange="filter" disabled="{{busy}}"><view class="field">{{styles[styleIndex].name}} ⌄</view></picker>
+    <picker range="{{palettes}}" range-key="name" value="{{paletteIndex}}" data-key="paletteIndex" bindchange="filter" disabled="{{busy}}"><view class="field">{{palettes[paletteIndex].name}} ⌄</view></picker>
+    <label wx:if="{{!selecting}}">含已下架 <switch checked="{{archived}}" data-key="archived" bindchange="filter" disabled="{{busy}}" /></label>
+  </view>
+  <view wx:if="{{form}}" class="form">
+    <view>{{form.replace ? '替换素材' : '上传背景'}}</view>
+    <input value="{{form.name}}" placeholder="素材名称" maxlength="100" bindinput="formField" disabled="{{busy}}" />
+    <picker range="{{uploadStyles}}" range-key="name" value="{{form.styleIndex}}" data-key="styleIndex" bindchange="formPick" disabled="{{busy}}"><view class="field">{{uploadStyles[form.styleIndex].name}} ⌄</view></picker>
+    <picker range="{{uploadPalettes}}" range-key="name" value="{{form.paletteIndex}}" data-key="paletteIndex" bindchange="formPick" disabled="{{busy}}"><view class="field">{{uploadPalettes[form.paletteIndex].name}} ⌄</view></picker>
+    <view class="controls"><button bindtap="upload" disabled="{{busy}}">选择图片并上传</button><button bindtap="cancelUpload" disabled="{{busy}}">取消</button></view>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}} <button bindtap="refresh">重新加载</button></view>
+  <view class="muted">共 {{total}} 项</view>
+  <view class="grid">
+    <view wx:for="{{items}}" wx:key="id" class="card">
+      <image src="{{item.thumb_url}}" mode="aspectFill" data-id="{{item.id}}" bindtap="preview" lazy-load />
+      <view class="name">{{item.name}}</view>
+      <view class="muted">{{item.scope === 'system' ? '公共素材' : '我的素材'}}{{item.active ? '' : ' · 已下架'}}</view>
+      <button wx:if="{{selecting && item.active}}" data-id="{{item.id}}" bindtap="select" disabled="{{busy}}">使用此背景</button>
+      <view wx:if="{{item.can_manage && !selecting}}" class="controls">
+        <button data-id="{{item.id}}" data-action="rename" bindtap="manage" disabled="{{busy}}">重命名</button>
+        <button data-id="{{item.id}}" bindtap="newUpload" disabled="{{busy}}">替换</button>
+        <button data-id="{{item.id}}" data-action="status" bindtap="manage" disabled="{{busy}}">{{item.active ? '下架' : '上架'}}</button>
+        <button wx:if="{{!item.active && !item.family}}" data-id="{{item.id}}" data-action="purge" bindtap="manage" disabled="{{busy}}">清理</button>
+      </view>
+    </view>
+  </view>
+  <button wx:if="{{next !== null}}" bindtap="more" disabled="{{busy}}">加载更多</button>
+</view>

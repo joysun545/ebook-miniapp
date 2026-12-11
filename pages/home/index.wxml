@@ -8,8 +8,8 @@
           <view class="scan-icon" aria-hidden="true"><view class="scan-line"></view></view>
         </button>
         <button wx:if="{{!account.admin}}" class="nav-button" bindtap="openShelf">我的画册</button>
-        <button wx:if="{{account.can_create_books}}" class="nav-button outlined" data-section="backgrounds" bindtap="openWeb">背景素材库</button>
-        <button class="nav-button identity" data-section="profile" bindtap="openWeb" aria-label="个人中心">
+        <button wx:if="{{account.can_create_books}}" class="nav-button outlined" data-section="backgrounds" bindtap="openNative">背景素材库</button>
+        <button class="nav-button identity" data-section="profile" bindtap="openNative" aria-label="个人中心">
           <image wx:if="{{account.avatar_url}}" class="avatar" src="{{account.avatar_url}}" mode="aspectFill" />
           <view wx:else class="avatar avatar-placeholder">{{account.name ? account.name[0] : '用'}}</view>
           <text class="account-name">{{account.name}}</text><text class="profile-hint">个人中心 ›</text>
@@ -47,7 +47,7 @@
     <scroll-view class="shelf-scroll" scroll-x wx:if="{{rows.length}}">
       <view class="cards">
         <view class="card" wx:for="{{rows}}" wx:key="id">
-          <button wx:if="{{item.owned && !item.units && account.can_create_books}}" class="cover" data-id="{{item.id}}" bindtap="openWeb">＋ 图片成书</button>
+          <button wx:if="{{item.owned && !item.units && account.can_create_books}}" class="cover" data-id="{{item.id}}" bindtap="openNative">＋ 图片成书</button>
           <button wx:else class="cover" data-id="{{item.id}}" data-share="{{item.share}}" bindtap="read" aria-label="阅读{{item.title}}">
             <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" lazy-load />
             <text wx:else>画册</text>
@@ -57,7 +57,7 @@
             <text class="muted details">{{item.units}} 页 · {{item.published ? '已发布' : '草稿'}}</text>
           </view>
           <view class="actions">
-            <button wx:if="{{item.owned && account.can_create_books}}" data-id="{{item.id}}" bindtap="openWeb">编辑</button>
+            <button wx:if="{{item.owned && account.can_create_books}}" data-id="{{item.id}}" bindtap="openNative">编辑</button>
             <button open-type="share" data-share="{{item.share}}" disabled="{{!item.share}}">分享</button>
             <button wx:if="{{item.owned}}" data-id="{{item.id}}" bindtap="deleteBook" disabled="{{working}}">删除</button>
           </view>

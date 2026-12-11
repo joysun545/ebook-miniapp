@@ -1,0 +1,30 @@
+<view class="layout">
+  <view class="heading">个人中心</view>
+  <view wx:if="{{error}}" class="error">{{error}} <button wx:if="{{!account}}" bindtap="reload">重新加载</button></view>
+  <block wx:if="{{account}}">
+    <view class="panel">
+      <view class="section">账号信息</view>
+      <view class="avatar-row">
+        <image wx:if="{{avatar}}" class="avatar" src="{{avatar}}" mode="aspectFill" />
+        <view wx:else class="avatar placeholder">头像</view>
+        <button bindtap="chooseAvatar" disabled="{{busy}}">上传头像</button>
+        <button bindtap="removeAvatar" disabled="{{busy || !avatar}}">移除头像</button>
+      </view>
+      <label>昵称<input value="{{form.nickname}}" data-key="nickname" maxlength="60" bindinput="input" disabled="{{busy}}" /></label>
+      <view class="muted">微信 {{account.profile.wechat_bound ? '已绑定' : '未绑定'}}</view>
+    </view>
+    <view class="panel">
+      <view class="section">个人资料</view>
+      <label>真实姓名<input value="{{form.real_name}}" data-key="real_name" maxlength="80" bindinput="input" disabled="{{busy}}" /></label>
+      <label>单位 / 企业名称<input value="{{form.company_name}}" data-key="company_name" maxlength="200" bindinput="input" disabled="{{busy}}" /></label>
+      <label>手机号码<input value="{{form.phone}}" data-key="phone" type="tel" maxlength="32" bindinput="input" disabled="{{busy}}" /></label>
+      <text class="muted">手机号码 {{account.profile.phone_verified ? '已验证' : '未验证'}}</text>
+    </view>
+    <view wx:if="{{!account.profile.details_confirmed}}" class="panel">
+      <view class="section">个人资料使用说明</view>
+      <view class="muted">昵称和头像用于展示账号身份。姓名、单位和手机号用于账号资料维护及必要的服务联系。</view>
+      <checkbox-group bindchange="agree"><label><checkbox value="agree" checked="{{agreed}}" disabled="{{busy}}" />我已阅读并同意个人资料使用说明</label></checkbox-group>
+    </view>
+    <button class="primary" bindtap="save" loading="{{busy}}" disabled="{{busy || !agreed}}">保存资料</button>
+  </block>
+</view>

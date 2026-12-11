@@ -1,0 +1,7 @@
+.layout{padding:24px 5%;margin:auto;max-width:780px;font-size:14px}
+.heading{font-size:28px;font-weight:700}.section{font-size:17px;font-weight:600;margin-bottom:12px}
+.panel{background:white;border:1px solid #d7e0d6;border-radius:12px;padding:16px;margin:12px 0}
+.avatar-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.avatar{width:58px;height:58px;border-radius:50%}.placeholder{display:grid;place-items:center;background:#e9eee6}
+label{display:block;margin:12px 0}input,button{border:1px solid #d7e0d6;border-radius:8px;padding:7px 10px;background:#fff;color:#263d33;font-size:14px;margin:0}
+input{margin-top:5px;min-height:33px}.error{margin:8px 0}

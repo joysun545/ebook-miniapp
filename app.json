@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/home/index", "pages/reader/index", "pages/web/index", "pages/admin/index", "pages/apply/index", "pages/share/index"],
+  "pages": ["pages/home/index", "pages/reader/index", "pages/web/index", "pages/admin/index", "pages/apply/index", "pages/share/index", "pages/editor/index", "pages/backgrounds/index", "pages/profile/index"],
   "window": {
     "navigationBarTitleText": "E·BOOK 企业画册",
     "navigationBarBackgroundColor": "#f2f3ed",

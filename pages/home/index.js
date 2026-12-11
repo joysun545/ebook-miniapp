@@ -89,28 +89,29 @@ Page({
   openShelf() {
     wx.pageScrollTo({selector: '#shelf', duration: 200});
   },
-  openWeb(event) {
+  openNative(event) {
     const {id, section} = event.currentTarget.dataset;
     return this.run(() => this.openEditor(id, section));
   },
   createBook() {
     return this.run(async () => {
-      const book = await api.request('books/', {method: 'POST', data: {title: '未命名电子书'}});
-      try {
-        await this.openEditor(book.id);
-      } catch (error) {
-        await this.refresh();
-        throw error;
-      }
+      const title = await new Promise(resolve => wx.showModal({
+        title: '创建画册', editable: true, placeholderText: '画册名称',
+        content: '我的画册', confirmText: '创建',
+        success: result => resolve(result.confirm ? (result.content || '').trim() : ''),
+        fail: () => resolve(''),
+      }));
+      if (!title) return;
+      const book = await api.request('books/', {method: 'POST', data: {title}});
+      try { await this.openEditor(book.id); }
+      catch (error) { await this.refresh(); throw error; }
     });
   },
   openEditor(book, section) {
-    const query = book ? '?book=' + encodeURIComponent(book) :
-      section ? '?section=' + encodeURIComponent(section) : '';
+    const url = book ? '/pages/editor/index?book=' + encodeURIComponent(book) :
+      '/pages/' + (section === 'backgrounds' ? 'backgrounds' : 'profile') + '/index';
     return new Promise((resolve, reject) => wx.navigateTo({
-      url: '/pages/web/index' + query,
-      success: resolve,
-      fail: () => reject(new Error('无法打开该页面，请重试')),
+      url, success: resolve, fail: () => reject(new Error('无法打开该页面，请重试')),
     }));
   },
   deleteBook(event) {
