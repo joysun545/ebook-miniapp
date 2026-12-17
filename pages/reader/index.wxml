@@ -26,8 +26,19 @@
         <template is="sheet" data="{{item: sheet, background: book.background_render}}" />
       </movable-view>
     </movable-area>
-    <view wx:if="{{outgoing}}" class="turn-layer">
+    <view wx:if="{{outgoing && (!leaf || turnClass === 'book backward' || turnClass === 'lift backward')}}" class="turn-layer">
       <template is="sheet" data="{{item: outgoing, background: book.background_render}}" />
+    </view>
+    <view wx:if="{{leaf}}" class="curl-layer">
+      <view class="curl-page" style="width:{{leaf.width}}px;height:{{leaf.height}}px">
+        <view wx:for="{{leaf.strips}}" wx:key="index" class="curl-strip"
+          style="left:{{item.offset}}px;width:{{item.width}}px;{{item.pose}}">
+          <view class="curl-art" style="left:-{{item.offset}}px">
+            <template is="sheet" data="{{item: leaf, background: book.background_render}}" />
+          </view>
+          <view class="curl-shade"></view>
+        </view>
+      </view>
     </view>
   </view>
   <view wx:if="{{!fullscreen}}" class="readerfooter">

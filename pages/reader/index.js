@@ -3,8 +3,34 @@ const card = require('../../lib/share');
 
 const turnDurations = {book: 680, lift: 760, slide: 320, fade: 280};
 
+// Model the bent page as connected strips, with more curvature at the free edge.
+function curlStrips(width) {
+  const count = 10;
+  const step = width / count;
+  const poses = [
+    {hinge: 4, bend: 46},
+    {hinge: 34, bend: 68},
+    {hinge: 87, bend: 33},
+  ];
+  const strips = Array.from({length: count}, (_, index) => ({
+    index, offset: index * step, width: step + .35, pose: '',
+  }));
+  poses.forEach(({hinge, bend}, frame) => {
+    let x = 0;
+    let z = 0;
+    strips.forEach(strip => {
+      const angle = hinge + bend * ((strip.index + .5) / count) ** 1.5;
+      const radians = angle * Math.PI / 180;
+      strip.pose += `--x${frame}:${x - strip.offset}px;--z${frame}:${z}px;--a${frame}:${-angle}deg;`;
+      x += step * Math.cos(radians);
+      z += step * Math.sin(radians);
+    });
+  });
+  return strips;
+}
+
 Page({
-  data: {book: null, active: 0, sheet: null, outgoing: null, turnClass: '', topInset: 0, error: '', fullscreen: false, loggedIn: false, busy: false, zoom: 1, viewport: {width: 0, height: 0}},
+  data: {book: null, active: 0, sheet: null, outgoing: null, leaf: null, turnClass: '', topInset: 0, error: '', fullscreen: false, loggedIn: false, busy: false, zoom: 1, viewport: {width: 0, height: 0}},
   onLoad({book, share}) {
     this.measureInsets();
     const key = share || book || '';
@@ -19,7 +45,11 @@ Page({
     void this.load();
   },
   onReady() { this.measure(); },
-  onResize() { this.measureInsets(); },
+  onResize() {
+    clearTimeout(this.turnTimer);
+    this.setData({outgoing: null, leaf: null, turnClass: ''});
+    this.measureInsets();
+  },
   measureInsets() {
     const capsule = wx.getMenuButtonBoundingClientRect();
     const statusBar = wx.getWindowInfo().statusBarHeight || 0;
@@ -55,7 +85,7 @@ Page({
       if (error.status === 401) { this.setData({loggedIn: false}); wx.hideShareMenu(); }
     }
   },
-  move(index, reset = true, transition = {}) {
+  sizeSheet(index) {
     const {book, viewport, fullscreen} = this.data;
     const pages = book.pages;
     if (!Number.isInteger(index) || index < 0 || index >= pages.length) return;
@@ -66,12 +96,17 @@ Page({
     const width = Math.max(1, Math.min(viewport.width - (fullscreen ? 0 : 40),
       (viewport.height - (fullscreen ? 0 : 34)) * ratio));
     const color = background.colors?.[index]?.[0] || background.base_color || '';
+    return {...page, width, height: width / ratio, color};
+  },
+  move(index, reset = true, transition = {}) {
+    const sheet = this.sizeSheet(index);
+    if (!sheet) return;
     this.setData({
       ...transition,
       active: index,
-      sheet: {...page, width, height: width / ratio, color},
+      sheet,
       ...(reset ? {zoom: 1, panX: 0, panY: 0} : {}),
-      sceneColor: background.scope === 'page' ? '' : color,
+      sceneColor: this.data.book.background_render?.scope === 'page' ? '' : sheet.color,
     });
   },
   turn(index) {
@@ -82,9 +117,13 @@ Page({
     const duration = Object.prototype.hasOwnProperty.call(turnDurations, effect) ? turnDurations[effect] : 0;
     const direction = index > active ? 'forward' : 'backward';
     const transition = duration && sheet ? {outgoing: sheet, turnClass: effect + ' ' + direction} : {};
+    if (transition.outgoing && (effect === 'book' || effect === 'lift')) {
+      const leaf = direction === 'forward' ? sheet : this.sizeSheet(index);
+      transition.leaf = {...leaf, strips: curlStrips(leaf.width)};
+    }
     this.move(index, true, transition);
     if (transition.outgoing) {
-      this.turnTimer = setTimeout(() => this.setData({outgoing: null, turnClass: ''}), duration + 30);
+      this.turnTimer = setTimeout(() => this.setData({outgoing: null, leaf: null, turnClass: ''}), duration + 30);
     }
   },
   touchStart(event) {
@@ -125,7 +164,7 @@ Page({
   fullscreen() {
     clearTimeout(this.turnTimer);
     this.setData({
-      fullscreen: !this.data.fullscreen, directory: null, outgoing: null, turnClass: '',
+      fullscreen: !this.data.fullscreen, directory: null, outgoing: null, leaf: null, turnClass: '',
       zoom: 1, panX: 0, panY: 0,
     }, () => this.measure());
   },

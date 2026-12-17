@@ -38,23 +38,31 @@
 .slide.forward .turn-layer{animation:slide-out-left 320ms ease-out both}
 .slide.backward .turn-layer{animation:slide-out-right 320ms ease-out both}
 .fade .turn-layer{animation:fade-out 280ms ease-out both}
-.book.forward .turn-layer .sheet{animation:book-forward 680ms ease-in-out both}
-.book.backward .turn-layer .sheet{animation:book-backward 680ms ease-in-out both}
-.lift.forward .turn-layer .sheet{animation:lift-forward 760ms ease-in-out both}
-.lift.backward .turn-layer .sheet{animation:lift-backward 760ms ease-in-out both}
+.curl-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;perspective:1500px}
+.curl-page{position:relative;transform-style:preserve-3d}
+.curl-strip{position:absolute;top:0;height:100%;overflow:hidden;transform-origin:left center;backface-visibility:hidden}
+.curl-art,.curl-shade{position:absolute;top:0;height:100%}
+.curl-art .sheet{box-shadow:none}
+.curl-shade{inset:0;background:linear-gradient(90deg,rgba(23,28,30,.32),rgba(255,255,255,.14));opacity:0}
+.book .curl-strip,.book .curl-shade{animation-duration:680ms}
+.lift .curl-strip,.lift .curl-shade{animation-duration:760ms}
+.curl-strip,.curl-shade{animation-fill-mode:both;animation-timing-function:linear}
+.curl-strip{animation-name:page-curl}
+.curl-shade{animation-name:curl-shade}
+.backward .curl-strip,.backward .curl-shade{animation-direction:reverse}
 
 @keyframes slide-in-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @keyframes slide-in-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @keyframes slide-out-left{to{transform:translateX(-100%)}}
 @keyframes slide-out-right{to{transform:translateX(100%)}}
 @keyframes fade-out{to{opacity:0}}
-@keyframes book-forward{to{transform:perspective(1100px) rotateY(-100deg);opacity:0}}
-@keyframes book-backward{to{transform:perspective(1100px) rotateY(100deg);opacity:0}}
-@keyframes lift-forward{
-  45%{transform:perspective(850px) rotateY(-38deg) rotateZ(-4deg) translateY(-3%);opacity:1}
-  to{transform:perspective(850px) rotateY(-102deg) rotateZ(-8deg) translateY(-6%);opacity:0}
+@keyframes page-curl{
+  0%{transform:translate3d(0,0,0) rotateY(0deg);opacity:1}
+  26%{transform:translate3d(var(--x0),0,var(--z0)) rotateY(var(--a0));opacity:1}
+  68%{transform:translate3d(var(--x1),0,var(--z1)) rotateY(var(--a1));opacity:1}
+  100%{transform:translate3d(var(--x2),0,var(--z2)) rotateY(var(--a2));opacity:0}
 }
-@keyframes lift-backward{
-  45%{transform:perspective(850px) rotateY(38deg) rotateZ(4deg) translateY(-3%);opacity:1}
-  to{transform:perspective(850px) rotateY(102deg) rotateZ(8deg) translateY(-6%);opacity:0}
+@keyframes curl-shade{
+  0%,100%{opacity:0}
+  55%{opacity:.8}
 }
