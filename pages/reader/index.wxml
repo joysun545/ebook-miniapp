@@ -1,4 +1,13 @@
+<template name="sheet">
+  <view wx:if="{{item}}" class="sheet" style="width:{{item.width}}px;height:{{item.height}}px;background-color:{{background.scope !== 'scene' ? item.color : '#fff'}}">
+    <image wx:if="{{background.image_url && background.scope !== 'scene'}}" class="sheet-background" src="{{background.image_url}}" mode="aspectFill" />
+    <view class="sheet-content" style="inset:{{background.scope !== 'scene' ? (background.padding || 0) : 0}}%;">
+      <image class="sheet-image" src="{{item.image_url}}" mode="{{item.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
+    </view>
+  </view>
+</template>
 <view wx:if="{{book}}" class="reader {{fullscreen ? 'fullscreen' : ''}}" style="background-color:{{sceneColor || '#e7e8e1'}}">
+  <view wx:if="{{!fullscreen}}" class="reader-inset" style="height:{{topInset}}px"></view>
   <view wx:if="{{!fullscreen}}" class="readerbar">
     <button class="control" bindtap="back">← 返回</button>
     <text class="book-title">{{book.title}}</text>
@@ -11,20 +20,16 @@
     <button wx:for="{{directory}}" wx:key="index" class="control" bindtap="jump" data-index="{{item.index}}">{{item.title}}</button>
   </scroll-view>
   <image wx:if="{{book.background_render.image_url && book.background_render.scope !== 'page'}}" class="scene" src="{{book.background_render.image_url}}" mode="aspectFill" />
-  <swiper class="canvas" bindchange="swipe" current="{{windowIndex}}" disable-touch="{{zoom > 1}}">
-    <swiper-item wx:for="{{windowPages}}" wx:key="id">
-      <movable-area class="viewport">
-        <movable-view class="pan" direction="{{zoom > 1 ? 'all' : 'none'}}" x="{{panX}}" y="{{panY}}" scale scale-min="1" scale-max="4" scale-value="{{index === windowIndex ? zoom : 1}}" bindscale="pinch">
-          <view class="sheet" style="width:{{item.width}}px;height:{{item.height}}px;background-color:{{book.background_render.scope !== 'scene' ? item.color : '#fff'}}">
-            <image wx:if="{{book.background_render.image_url && book.background_render.scope !== 'scene'}}" class="sheet-background" src="{{book.background_render.image_url}}" mode="aspectFill" />
-            <view class="sheet-content" style="inset:{{book.background_render.scope !== 'scene' ? (book.background_render.padding || 0) : 0}}%;">
-              <image class="sheet-image" src="{{item.image_url}}" mode="{{item.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
-            </view>
-          </view>
-        </movable-view>
-      </movable-area>
-    </swiper-item>
-  </swiper>
+  <view class="canvas {{turnClass}}">
+    <movable-area class="viewport" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel">
+      <movable-view class="pan" direction="{{zoom > 1 ? 'all' : 'none'}}" x="{{panX}}" y="{{panY}}" scale scale-min="1" scale-max="4" scale-value="{{zoom}}" bindscale="pinch">
+        <template is="sheet" data="{{item: sheet, background: book.background_render}}" />
+      </movable-view>
+    </movable-area>
+    <view wx:if="{{outgoing}}" class="turn-layer">
+      <template is="sheet" data="{{item: outgoing, background: book.background_render}}" />
+    </view>
+  </view>
   <view wx:if="{{!fullscreen}}" class="readerfooter">
     <button class="control" bindtap="prev" disabled="{{active === 0}}">← 上一页</button>
     <text class="progress">图片 {{active + 1}} / {{book.pages.length}}</text>
@@ -36,5 +41,5 @@
   <view wx:if="{{!fullscreen}}" class="hint">左右滑动翻页 · 跨页图完整显示</view>
   <button wx:else class="control exit" bindtap="fullscreen">退出全屏</button>
 </view>
-<view wx:if="{{error}}" class="error status">{{error}}</view>
-<view wx:elif="{{!book}}" class="muted status">正在载入画册…</view>
+<view wx:if="{{error}}" class="error status" style="padding-top:{{topInset}}px">{{error}}</view>
+<view wx:elif="{{!book}}" class="muted status" style="padding-top:{{topInset}}px">正在载入画册…</view>

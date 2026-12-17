@@ -23,3 +23,38 @@
   .readerbar,.readerfooter{gap:4px;padding-inline:6px}
   .readerbar .control,.readerfooter .control{padding-inline:5px}
 }
+
+.reader-inset{flex:none;background:#ffffffec}
+.fullscreen{position:fixed;inset:0;height:auto}
+.fullscreen .sheet{box-shadow:none}
+.exit{width:auto;min-width:0;padding-inline:12px}
+.canvas{overflow:hidden;perspective:1100px}
+.turn-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.turn-layer .sheet{backface-visibility:hidden}
+.backward .turn-layer .sheet{transform-origin:right center}
+.forward .turn-layer .sheet{transform-origin:left center}
+.slide.forward .viewport{animation:slide-in-right 320ms ease-out both}
+.slide.backward .viewport{animation:slide-in-left 320ms ease-out both}
+.slide.forward .turn-layer{animation:slide-out-left 320ms ease-out both}
+.slide.backward .turn-layer{animation:slide-out-right 320ms ease-out both}
+.fade .turn-layer{animation:fade-out 280ms ease-out both}
+.book.forward .turn-layer .sheet{animation:book-forward 680ms ease-in-out both}
+.book.backward .turn-layer .sheet{animation:book-backward 680ms ease-in-out both}
+.lift.forward .turn-layer .sheet{animation:lift-forward 760ms ease-in-out both}
+.lift.backward .turn-layer .sheet{animation:lift-backward 760ms ease-in-out both}
+
+@keyframes slide-in-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes slide-in-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes slide-out-left{to{transform:translateX(-100%)}}
+@keyframes slide-out-right{to{transform:translateX(100%)}}
+@keyframes fade-out{to{opacity:0}}
+@keyframes book-forward{to{transform:perspective(1100px) rotateY(-100deg);opacity:0}}
+@keyframes book-backward{to{transform:perspective(1100px) rotateY(100deg);opacity:0}}
+@keyframes lift-forward{
+  45%{transform:perspective(850px) rotateY(-38deg) rotateZ(-4deg) translateY(-3%);opacity:1}
+  to{transform:perspective(850px) rotateY(-102deg) rotateZ(-8deg) translateY(-6%);opacity:0}
+}
+@keyframes lift-backward{
+  45%{transform:perspective(850px) rotateY(38deg) rotateZ(4deg) translateY(-3%);opacity:1}
+  to{transform:perspective(850px) rotateY(102deg) rotateZ(8deg) translateY(-6%);opacity:0}
+}

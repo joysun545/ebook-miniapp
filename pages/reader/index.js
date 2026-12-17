@@ -1,9 +1,12 @@
 const api = require('../../lib/api');
 const card = require('../../lib/share');
 
+const turnDurations = {book: 680, lift: 760, slide: 320, fade: 280};
+
 Page({
-  data: {book: null, active: 0, windowPages: [], error: '', fullscreen: false, loggedIn: false, busy: false, zoom: 1, viewport: {width: 0, height: 0}},
+  data: {book: null, active: 0, sheet: null, outgoing: null, turnClass: '', topInset: 0, error: '', fullscreen: false, loggedIn: false, busy: false, zoom: 1, viewport: {width: 0, height: 0}},
   onLoad({book, share}) {
+    this.measureInsets();
     const key = share || book || '';
     if (!api.uuid.test(key)) {
       this.setData({error: '无效的画册链接'});
@@ -16,7 +19,13 @@ Page({
     void this.load();
   },
   onReady() { this.measure(); },
-  onResize() { this.measure(); },
+  onResize() { this.measureInsets(); },
+  measureInsets() {
+    const capsule = wx.getMenuButtonBoundingClientRect();
+    const statusBar = wx.getWindowInfo().statusBarHeight || 0;
+    this.setData({topInset: capsule.bottom > statusBar ? capsule.bottom + 6 : statusBar + 44},
+      () => this.measure());
+  },
   measure() {
     wx.createSelectorQuery().in(this).select('.canvas').boundingClientRect(rect => {
       if (!rect?.width || !rect.height) return;
@@ -24,14 +33,13 @@ Page({
       if (this.data.book) this.move(this.data.active, false);
     }).exec();
   },
-  onUnload() { clearTimeout(this.refreshTimer); },
+  onUnload() { clearTimeout(this.refreshTimer); clearTimeout(this.turnTimer); },
   async load(refresh = false) {
     try {
       const book = await api.request('native/' + this.route, {auth: !this.share});
       if (!book.pages.length) throw new Error('该画册暂无页面');
       const index = Math.min(this.data.active, book.pages.length - 1);
       this.setData({book, error: ''});
-      if (!refresh) wx.setNavigationBarTitle({title: book.title});
       this.move(index, !refresh);
       this.measure();
       clearTimeout(this.refreshTimer);
@@ -47,25 +55,55 @@ Page({
       if (error.status === 401) { this.setData({loggedIn: false}); wx.hideShareMenu(); }
     }
   },
-  move(index, reset = true) {
+  move(index, reset = true, transition = {}) {
     const {book, viewport, fullscreen} = this.data;
     const pages = book.pages;
     if (!Number.isInteger(index) || index < 0 || index >= pages.length) return;
-    const first = Math.max(0, Math.min(index - 1, pages.length - 3));
     const [w, h] = (book.settings?.ratio || '3:4').split(':').map(Number);
     const background = book.background_render || {};
-    const windowPages = pages.slice(first, first + 3).map((page, offset) => {
-      const ratio = (w > 0 && h > 0 ? w / h : .75) * (page.spread ? 2 : 1);
-      const width = Math.max(1, Math.min(viewport.width - (fullscreen ? 0 : 40),
-        (viewport.height - (fullscreen ? 0 : 34)) * ratio));
-      const colors = background.colors?.[first + offset];
-      return {...page, width, height: width / ratio, color: colors?.[0] || background.base_color || ''};
-    });
+    const page = pages[index];
+    const ratio = (w > 0 && h > 0 ? w / h : .75) * (page.spread ? 2 : 1);
+    const width = Math.max(1, Math.min(viewport.width - (fullscreen ? 0 : 40),
+      (viewport.height - (fullscreen ? 0 : 34)) * ratio));
+    const color = background.colors?.[index]?.[0] || background.base_color || '';
     this.setData({
-      active: index, windowPages, windowStart: first, windowIndex: index - first,
+      ...transition,
+      active: index,
+      sheet: {...page, width, height: width / ratio, color},
       ...(reset ? {zoom: 1, panX: 0, panY: 0} : {}),
-      sceneColor: background.scope === 'page' ? '' : windowPages[index - first]?.color,
+      sceneColor: background.scope === 'page' ? '' : color,
     });
+  },
+  turn(index) {
+    const {book, active, sheet} = this.data;
+    if (!Number.isInteger(index) || index < 0 || index >= book.pages.length || index === active) return;
+    if (this.data.outgoing) return;
+    const effect = book.settings?.effect || 'slide';
+    const duration = Object.prototype.hasOwnProperty.call(turnDurations, effect) ? turnDurations[effect] : 0;
+    const direction = index > active ? 'forward' : 'backward';
+    const transition = duration && sheet ? {outgoing: sheet, turnClass: effect + ' ' + direction} : {};
+    this.move(index, true, transition);
+    if (transition.outgoing) {
+      this.turnTimer = setTimeout(() => this.setData({outgoing: null, turnClass: ''}), duration + 30);
+    }
+  },
+  touchStart(event) {
+    this.swipeStart = this.data.zoom === 1 && event.touches.length === 1 ? event.touches[0] : null;
+  },
+  touchMove(event) {
+    if (event.touches.length !== 1 || this.data.zoom > 1) this.swipeStart = null;
+  },
+  touchCancel() { this.swipeStart = null; },
+  touchEnd(event) {
+    const start = this.swipeStart;
+    this.touchCancel();
+    const end = event.changedTouches[0];
+    if (!start || !end || this.data.zoom > 1) return;
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      this.turn(this.data.active + (dx < 0 ? 1 : -1));
+    }
   },
   zoomIn() { this.setData({zoom: Math.min(4, this.data.zoom + .5)}); },
   zoomOut() {
@@ -82,18 +120,21 @@ Page({
     if (getCurrentPages().length > 1) wx.navigateBack();
     else wx.reLaunch({url: '/pages/home/index'});
   },
-  swipe(event) {
-    if (event.detail.source === 'touch') this.move(this.data.windowStart + event.detail.current);
+  prev() { this.turn(this.data.active - 1); },
+  next() { this.turn(this.data.active + 1); },
+  fullscreen() {
+    clearTimeout(this.turnTimer);
+    this.setData({
+      fullscreen: !this.data.fullscreen, directory: null, outgoing: null, turnClass: '',
+      zoom: 1, panX: 0, panY: 0,
+    }, () => this.measure());
   },
-  prev() { this.move(this.data.active - 1); },
-  next() { this.move(this.data.active + 1); },
-  fullscreen() { this.setData({fullscreen: !this.data.fullscreen, directory: null}, () => this.measure()); },
   toc() {
     const withTitles = this.data.book.pages.map((page, index) => ({title: page.title, index})).filter(page => page.title);
     if (!withTitles.length) { wx.showToast({title: '暂无目录', icon: 'none'}); return; }
     this.setData({directory: this.data.directory ? null : withTitles});
   },
-  jump(event) { this.move(Number(event.currentTarget.dataset.index)); this.setData({directory: null}); },
+  jump(event) { this.turn(Number(event.currentTarget.dataset.index)); this.setData({directory: null}); },
   async signIn() {
     if (this.data.busy) return;
     this.setData({busy: true});
@@ -104,7 +145,7 @@ Page({
       if (loggedIn) { wx.showShareMenu(); await this.record(); }
     } catch (error) {
       wx.showToast({title: error.message, icon: 'none'});
-    } finally { this.setData({busy: false, zoom: 1, viewport: {width: 0, height: 0}}); }
+    } finally { this.setData({busy: false}); }
   },
   onShareAppMessage() {
     return this.data.loggedIn && api.token() && this.share
