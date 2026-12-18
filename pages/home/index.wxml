@@ -7,7 +7,6 @@
         <button class="nav-button scan" bindtap="scan" disabled="{{working}}" aria-label="扫一扫登录电脑">
           <view class="scan-icon" aria-hidden="true"><view class="scan-line"></view></view>
         </button>
-        <button wx:if="{{!account.admin}}" class="nav-button" bindtap="openShelf">我的画册</button>
         <button wx:if="{{account.can_create_books}}" class="nav-button outlined" data-section="backgrounds" bindtap="openNative">背景素材库</button>
         <button class="nav-button identity" data-section="profile" bindtap="openNative" aria-label="个人中心">
           <image wx:if="{{account.avatar_url}}" class="avatar" src="{{account.avatar_url}}" mode="aspectFill" />
@@ -27,7 +26,7 @@
   <view wx:elif="{{account.admin}}" class="shelf">
     <button class="primary" bindtap="openAdmin">超级管理员工作台</button>
   </view>
-  <view wx:else class="shelf" id="shelf">
+  <view wx:else class="shelf">
     <view class="shelf-head">
       <view>
         <view class="headline">企业画册</view>

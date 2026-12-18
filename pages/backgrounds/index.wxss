@@ -1,5 +1,5 @@
-.layout{padding:22px 5%;font-size:14px}.top,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.top{justify-content:space-between;margin-bottom:14px}.heading{font-size:28px;font-weight:700}
+.layout{padding:22px 5%;font-size:14px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+button.primary{margin:0 auto 14px}
 .controls{margin:8px 0}.field,button,input{padding:7px 10px;border:1px solid #d7e0d6;border-radius:8px;background:white;color:#263d33;font-size:14px;margin:0}
 button.primary,button.active{background:#345842;color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
 .card,.form{background:white;border:1px solid #d7e0d6;border-radius:10px;padding:10px;min-width:0}

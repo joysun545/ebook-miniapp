@@ -86,9 +86,6 @@ Page({
   openAdmin() {
     if (this.data.account?.admin) wx.navigateTo({url: '/pages/admin/index'});
   },
-  openShelf() {
-    wx.pageScrollTo({selector: '#shelf', duration: 200});
-  },
   openNative(event) {
     const {id, section} = event.currentTarget.dataset;
     return this.run(() => this.openEditor(id, section));

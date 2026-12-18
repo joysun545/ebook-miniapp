@@ -1,5 +1,5 @@
 <view class="layout">
-  <view class="top"><view class="heading">背景素材库</view><button wx:if="{{canUpload && styles.length > 1}}" class="primary" bindtap="newUpload" disabled="{{busy}}">＋ 上传背景</button></view>
+  <button wx:if="{{canUpload && styles.length > 1}}" class="primary" bindtap="newUpload" disabled="{{busy}}">＋ 上传背景</button>
   <view class="controls scope-row">
     <button wx:for="{{scopes}}" wx:key="id" data-key="scope" data-value="{{item.value}}" bindtap="filter" disabled="{{busy}}" class="{{scope === item.value ? 'active' : ''}}">{{item.name}}</button>
   </view>
