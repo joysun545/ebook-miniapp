@@ -1,8 +1,13 @@
 <template name="sheet">
-  <view wx:if="{{item}}" class="sheet" style="width:{{item.width}}px;height:{{item.height}}px;background-color:{{background.scope !== 'scene' ? item.color : '#fff'}}">
+  <view wx:if="{{item}}" class="sheet {{item.cover ? 'bound' : ''}}" style="width:{{item.width}}px;height:{{item.height}}px;background-color:{{background.scope !== 'scene' ? item.color : '#fff'}}">
     <image wx:if="{{background.image_url && background.scope !== 'scene'}}" class="sheet-background" src="{{background.image_url}}" mode="aspectFill" />
     <view class="sheet-content" style="inset:{{background.scope !== 'scene' ? (background.padding || 0) : 0}}%;">
       <image class="sheet-image" src="{{item.image_url}}" mode="{{item.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
+    </view>
+    <view wx:if="{{item.cover}}" class="binding {{item.cover}}" aria-hidden="true">
+      <view class="paper-side"></view>
+      <view class="paper-bottom"></view>
+      <view class="spine"></view>
     </view>
   </view>
 </template>
@@ -14,7 +19,7 @@
     <button class="control" bindtap="toc">目录</button>
     <button class="control" bindtap="zoomOut" aria-label="缩小">−</button>
     <button class="control" bindtap="zoomIn" aria-label="放大">＋</button>
-    <button class="control" bindtap="resetZoom">复位</button>
+    <button class="control" bindtap="resetReader">复位</button>
   </view>
   <scroll-view wx:if="{{directory && !fullscreen}}" class="directory" scroll-y>
     <button wx:for="{{directory}}" wx:key="index" class="control" bindtap="jump" data-index="{{item.index}}">{{item.title}}</button>

@@ -96,7 +96,12 @@ Page({
     const width = Math.max(1, Math.min(viewport.width - (fullscreen ? 0 : 40),
       (viewport.height - (fullscreen ? 0 : 34)) * ratio));
     const color = background.colors?.[index]?.[0] || background.base_color || '';
-    return {...page, width, height: width / ratio, color};
+    let cover = '';
+    if (!fullscreen) {
+      if (index === 0) cover = 'front';
+      else if (index === pages.length - 1) cover = 'back';
+    }
+    return {...page, width, height: width / ratio, color, cover};
   },
   move(index, reset = true, transition = {}) {
     const sheet = this.sizeSheet(index);
@@ -154,7 +159,13 @@ Page({
       this.setData({zoom: event.detail.scale, panX: event.detail.x, panY: event.detail.y});
     }
   },
-  resetZoom() { this.setData({zoom: 1, panX: 0, panY: 0}); },
+  resetReader() {
+    clearTimeout(this.turnTimer);
+    this.touchCancel();
+    const hadDirectory = Boolean(this.data.directory);
+    this.move(0, true, {directory: null, outgoing: null, leaf: null, turnClass: ''});
+    if (hadDirectory) wx.nextTick(() => this.measure());
+  },
   back() {
     if (getCurrentPages().length > 1) wx.navigateBack();
     else wx.reLaunch({url: '/pages/home/index'});
