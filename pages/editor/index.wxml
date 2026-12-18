@@ -4,11 +4,16 @@
     <view class="bar">
       <input value="{{book.title}}" maxlength="100" bindinput="title" disabled="{{busy}}" aria-label="画册名称" />
       <text class="save-state" bindtap="save" aria-label="保存状态">{{busy ? (progress || '处理中…') : dirty ? '待保存…' : '已保存'}}</text>
+      <view wx:if="{{reviewNotice}}" class="review {{book.review_status}}">
+        <view>{{reviewNotice}}</view>
+        <view wx:if="{{book.published && book.review_status !== 'approved'}}">当前分享链接仍显示上次通过的版本。</view>
+        <button wx:if="{{book.review_status === 'pending'}}" bindtap="checkReview" disabled="{{busy || dirty}}">刷新审核状态</button>
+      </view>
       <view class="bar-actions">
         <button bindtap="preview" disabled="{{busy || !book.pages.length}}">预览</button>
-        <button class="green" bindtap="publish" disabled="{{busy || !book.pages.length}}">发布 / 更新</button>
-        <button bindtap="share" disabled="{{busy || !book.share}}">分享</button>
-        <button data-revoke="{{true}}" bindtap="publish" disabled="{{busy || !book.share}}">撤销发布</button>
+        <button class="green" bindtap="publish" disabled="{{busy || !book.pages.length || book.review_status === 'pending'}}">{{book.review_status === 'pending' ? '审核中' : book.published ? '提交更新审核' : '提交发布审核'}}</button>
+        <button bindtap="share" disabled="{{busy || !shareable}}">分享已发布版</button>
+        <button data-revoke="{{true}}" bindtap="publish" disabled="{{busy || (!book.share && book.review_status !== 'pending')}}">{{book.share || book.held_publication ? '撤销发布' : '撤回审核'}}</button>
       </view>
     </view>
     <view class="columns">

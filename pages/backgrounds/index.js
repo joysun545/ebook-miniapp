@@ -5,14 +5,16 @@ Page({
   data: {scopes: [{id: 'all', value: '', name: '全部'}, {id: 'system', value: 'system', name: '公共素材'}, {id: 'personal', value: 'personal', name: '我的素材'}], items: [], styles: [], palettes: [], next: null, total: 0, scope: '', styleIndex: 0, paletteIndex: 0, archived: false, busy: false, error: ''},
   run: native.run,
   onLoad(options) {
+    require('../../lib/share').hide();
     this.setData({selecting: options.select === '1'});
     this.run(async () => {
-      const me = await api.request('me/');
+      const me = await api.requireCreator(true);
       this.setData({canUpload: me.admin || me.can_create_books, uploadScope: me.admin ? 'system' : 'personal'});
       await this.fetch();
     });
   },
   async fetch(append = false) {
+    if (!this.data.canUpload) throw new Error('未获得创作权限');
     const {scope, styles, palettes, styleIndex, paletteIndex, archived, next} = this.data;
     const values = {scope, style: styles[styleIndex]?.code, palette: palettes[paletteIndex]?.code, archived: archived ? 1 : '', offset: append ? next : 0};
     const query = Object.entries(values).filter(([, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&');

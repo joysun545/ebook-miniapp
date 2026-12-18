@@ -1,5 +1,16 @@
 const api = require('../../lib/api');
 const native = require('../../lib/native');
+const card = require('../../lib/share');
+
+function reviewNotice(book) {
+  switch (book.review_status) {
+    case 'pending': return '已提交审核。修改并保存会中止本次审核。';
+    case 'rejected': return card.rejected;
+    case 'error': return book.review_message || '审核暂未完成，请稍后重新提交。';
+    case 'approved': return book.published ? '审核通过，画册已发布。' : '';
+    default: return '';
+  }
+}
 
 const choices = {
   theme: [['ivory','象牙白 · 画廊'], ['night','夜幕'], ['sage','雾青'], ['rose','烟紫'], ['ocean','深海'], ['gold','暖金']],
@@ -14,11 +25,23 @@ Page({
   data: {book: null, selected: 0, busy: false, dirty: false, error: ''},
   run: native.run,
   onLoad({book}) {
+    card.hide();
     if (!api.uuid.test(book || '')) return this.setData({error: '画册入口无效'});
     this.path = 'books/' + book + '/';
+    this.reviewRequest = 0;
     this.reload();
   },
+  onShow() {
+    this.hidden = false;
+    this.scheduleReview();
+  },
+  onHide() {
+    this.hidden = true;
+    this.reviewRequest++;
+    clearTimeout(this.reviewTimer);
+  },
   onUnload() {
+    this.onHide();
     clearTimeout(this.saveTimer);
     clearTimeout(this.imageTimer);
     if (!this.data.busy && this.data.dirty) {
@@ -27,6 +50,7 @@ Page({
   },
   reload() { if (this.path) return this.run(() => this.load()); },
   async load() {
+    await api.requireCreator();
     const result = await api.request('native/' + this.path);
     this.images = new Map(result.pages.map(page => [page.id, page]));
     this.show(result, false);
@@ -45,8 +69,35 @@ Page({
     finally { this.scheduleImages(); }
   },
   show(book, dirty) {
-    this.setData({book, dirty, selected: Math.max(0, Math.min(this.data.selected, book.pages.length - 1))});
+    this.setData({
+      book, dirty, selected: Math.max(0, Math.min(this.data.selected, book.pages.length - 1)),
+      reviewNotice: reviewNotice(book), shareable: Boolean(card.published(book)),
+    });
+    this.scheduleReview();
     this.render();
+  },
+  scheduleReview() {
+    clearTimeout(this.reviewTimer);
+    if (this.hidden || this.data.dirty || this.data.book?.review_status !== 'pending') return;
+    this.reviewTimer = setTimeout(() => this.checkReview(), 15000);
+  },
+  async checkReview() {
+    const {book, dirty, busy} = this.data;
+    if (dirty || busy || book?.review_status !== 'pending') return this.scheduleReview();
+    clearTimeout(this.reviewTimer);
+    const request = ++this.reviewRequest;
+    try {
+      const updated = await api.request(this.path);
+      if (this.hidden || this.data.dirty || request !== this.reviewRequest ||
+          this.data.book.revision !== book.revision) return;
+      if (this.data.busy) return this.scheduleReview();
+      if (updated.revision !== book.revision) throw new Error('画册已在其他地方修改，请重新进入编辑器。');
+      this.show({...book, ...updated}, false);
+    } catch (error) {
+      if (!this.hidden && request === this.reviewRequest && this.data.book.revision === book.revision) {
+        this.setData({reviewNotice: error.message || '暂时无法获取审核结果，请手动刷新。'});
+      }
+    }
   },
   render() {
     const {book, selected} = this.data;
@@ -255,26 +306,34 @@ Page({
     });
   },
   share() {
-    const key = this.data.book?.share;
-    if (key) wx.navigateTo({url: '/pages/share/index?share=' + encodeURIComponent(key)});
+    const {book} = this.data;
+    if (card.published(book)) card.open(book.share);
   },
   publish(e) {
     const revoke = e.currentTarget.dataset.revoke;
     return this.run(async () => {
+      if (!revoke && this.data.book.review_status === 'pending' && !this.data.dirty) return;
       const {confirm} = await native.dialog(revoke ? {
-        title: '撤销发布', content: '撤销后原分享链接将失效。',
+        title: '撤销发布与审核', content: this.data.book.held_publication ?
+          '撤销会取消审核并删除待补审的原发布版，原链接无法恢复。当前草稿将保留。' :
+          '撤销后原分享链接将失效，进行中的审核也会取消。',
       } : {
-        title: '确认成书规则并发布', content: '封二留白：' +
+        title: '提交内容审核', confirmText: '提交审核', content:
+          (this.data.book.held_publication ? '通过后，当前草稿将替换原发布版并沿用原链接。要恢复原版请返回书架补审。' : '审核通过后，持链接的读者可以查看画册。') +
+          '本次将由微信检查文字和图片。封二留白' +
           (this.data.book.settings.binding?.blank_front ? '是' : '否') +
-          '；封三留白：' + (this.data.book.settings.binding?.blank_back ? '是' : '否') + '。',
+          '，封三留白' + (this.data.book.settings.binding?.blank_back ? '是' : '否') + '。',
       });
       if (!confirm) return;
       await this.flush();
-      this.show(await api.request(this.path + 'publish/', {
-        method: revoke ? 'DELETE' : 'POST',
-        data: {revision: this.data.book.revision, formation_confirmed: !revoke},
-      }), false);
-      if (!revoke) this.share();
+      const data = {revision: this.data.book.revision};
+      if (!revoke) {
+        data.formation_confirmed = true;
+        data.wx_code = await api.loginCode();
+      }
+      const result = await api.request(this.path + 'publish/', {method: revoke ? 'DELETE' : 'POST', data});
+      this.show(result, false);
+      if (!revoke && !this.data.reviewNotice) this.setData({error: '未能确认审核状态，请重新打开画册核对。'});
     });
   },
 });

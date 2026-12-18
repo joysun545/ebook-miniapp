@@ -1,8 +1,10 @@
+<import src="./sample.wxml" />
 <template name="sheet">
   <view wx:if="{{item}}" class="sheet {{item.cover ? 'bound' : ''}}" style="width:{{item.width}}px;height:{{item.height}}px;background-color:{{background.scope !== 'scene' ? item.color : '#fff'}}">
     <image wx:if="{{background.image_url && background.scope !== 'scene'}}" class="sheet-background" src="{{background.image_url}}" mode="aspectFill" />
     <view class="sheet-content" style="inset:{{background.scope !== 'scene' ? (background.padding || 0) : 0}}%;">
-      <image class="sheet-image" src="{{item.image_url}}" mode="{{item.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
+      <template wx:if="{{item.sample}}" is="samplePage" data="{{page: item}}" />
+      <image wx:else class="sheet-image" src="{{item.image_url}}" mode="{{item.fit === 'cover' ? 'aspectFill' : 'aspectFit'}}" />
     </view>
     <view wx:if="{{item.cover}}" class="binding {{item.cover}}" aria-hidden="true">
       <view class="paper-side"></view>
@@ -48,13 +50,12 @@
   </view>
   <view wx:if="{{!fullscreen}}" class="readerfooter">
     <button class="control" bindtap="prev" disabled="{{active === 0}}">← 上一页</button>
-    <text class="progress">图片 {{active + 1}} / {{book.pages.length}}</text>
+    <text class="progress">{{active + 1}} / {{book.pages.length}}</text>
     <button class="control" bindtap="next" disabled="{{active === book.pages.length - 1}}">下一页 →</button>
-    <button wx:if="{{book.share && loggedIn}}" class="control" open-type="share">分享</button>
-    <button wx:elif="{{book.share}}" class="control" bindtap="signIn" disabled="{{busy}}" aria-label="微信登录后分享">{{busy ? '登录中' : '分享'}}</button>
+    <button wx:if="{{loggedIn}}" class="control" bindtap="shareBook">分享</button>
     <button class="control full" bindtap="fullscreen">全屏阅读</button>
   </view>
-  <view wx:if="{{!fullscreen}}" class="hint">左右滑动翻页 · 跨页图完整显示</view>
+  <view wx:if="{{!fullscreen}}" class="hint">左右滑动翻页 · 双指缩放</view>
   <button wx:else class="control exit" bindtap="fullscreen">退出全屏</button>
 </view>
 <view wx:if="{{error}}" class="error status" style="padding-top:{{topInset}}px">{{error}}</view>

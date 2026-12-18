@@ -31,8 +31,14 @@ function curlStrips(width) {
 
 Page({
   data: {book: null, active: 0, sheet: null, outgoing: null, leaf: null, turnClass: '', topInset: 0, error: '', fullscreen: false, loggedIn: false, busy: false, zoom: 1, viewport: {width: 0, height: 0}},
-  onLoad({book, share}) {
+  onLoad({book, share, sample}) {
+    card.hide();
     this.measureInsets();
+    if (sample === '1') {
+      this.setData({book: require('./sample')});
+      this.move(0);
+      return;
+    }
     const key = share || book || '';
     if (!api.uuid.test(key)) {
       this.setData({error: '无效的画册链接'});
@@ -40,8 +46,6 @@ Page({
     }
     this.share = share || '';
     this.route = share ? 'read/' + key + '/' : 'books/' + key + '/';
-    this.setData({loggedIn: Boolean(api.token())});
-    if (!api.token()) wx.hideShareMenu();
     void this.load();
   },
   onReady() { this.measure(); },
@@ -87,16 +91,27 @@ Page({
       this.measure();
       clearTimeout(this.refreshTimer);
       if (!this.share) this.refreshTimer = setTimeout(() => this.load(true), 240000);
-      if (this.share && api.token() && !refresh) void this.record();
+      if (this.share && !refresh && api.token() && book.mode === 'shared' && book.share === this.share) {
+        const token = api.token();
+        try {
+          // With a bearer token the reader endpoint verifies the active account
+          // and records the visit. Anonymous readers never get sharing controls.
+          const result = await api.request('read/' + this.share + '/');
+          if (result.can_share === true && api.token() === token) {
+            this.verifiedToken = token;
+            this.setData({loggedIn: true});
+          }
+        } catch { /* An unavailable account must not prevent public reading. */ }
+      }
     } catch (error) {
       this.setData({error: error.message});
     }
   },
-  async record() {
-    try { await api.request('read/' + this.share + '/'); }
-    catch (error) {
-      if (error.status === 401) { this.setData({loggedIn: false}); wx.hideShareMenu(); }
-    }
+  onShow() {
+    if (this.verifiedToken && api.token() !== this.verifiedToken) this.setData({loggedIn: false});
+  },
+  shareBook() {
+    if (this.data.loggedIn && this.verifiedToken === api.token()) card.open(this.share);
   },
   sizeSheet(index) {
     const {book, viewport, fullscreen} = this.data;
@@ -199,21 +214,4 @@ Page({
     this.setData({directory: this.data.directory ? null : withTitles});
   },
   jump(event) { this.turn(Number(event.currentTarget.dataset.index)); this.setData({directory: null}); },
-  async signIn() {
-    if (this.data.busy) return;
-    this.setData({busy: true});
-    try {
-      await api.login();
-      const loggedIn = Boolean(api.token());
-      this.setData({loggedIn});
-      if (loggedIn) { wx.showShareMenu(); await this.record(); }
-    } catch (error) {
-      wx.showToast({title: error.message, icon: 'none'});
-    } finally { this.setData({busy: false}); }
-  },
-  onShareAppMessage() {
-    return this.data.loggedIn && api.token() && this.share
-      ? card.message(this.share, this.data.book?.title, card.cover(this.data.book))
-      : {title: 'E·BOOK 企业画册', path: '/pages/home/index'};
-  },
 });

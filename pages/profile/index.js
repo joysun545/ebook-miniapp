@@ -4,7 +4,10 @@ const native = require('../../lib/native');
 Page({
   data: {account: null, form: null, avatar: '', clearAvatar: false, agreed: false, busy: false, error: ''},
   run: native.run,
-  onLoad() { this.reload(); },
+  onLoad() {
+    require('../../lib/share').hide();
+    this.reload();
+  },
   reload() { return this.run(async () => this.show(await api.request('profile/'))); },
   show(account) {
     const {nickname, real_name, company_name, phone, revision, details_confirmed, avatar_url} = account.profile;

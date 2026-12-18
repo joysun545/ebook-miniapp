@@ -3,7 +3,10 @@ const path = 'miniapp/creator-application/';
 
 Page({
   data: {busy: false, loaded: false, error: '', creator: false, application: null, fields: {}, image: '', companyName: '', proof: ''},
-  onLoad() { this.load(); },
+  onLoad() {
+    require('../../lib/share').hide();
+    this.load();
+  },
   async run(action) {
     if (this.data.busy) return;
     this.setData({busy: true, error: ''});

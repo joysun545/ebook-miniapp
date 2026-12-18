@@ -1,0 +1,27 @@
+.sample-page{position:absolute;inset:0;background:#faf7eb;color:#254839;line-height:1.5;overflow:hidden}
+.sample-line,.sample-footer{position:absolute;left:8%;right:8%;font-size:.65em;letter-spacing:.08em}
+.sample-line{top:6%;display:flex;justify-content:space-between;border-bottom:1px solid #b7b09b;padding-bottom:.8em;font-family:Georgia,serif}
+.sample-title{position:absolute;left:8%;top:16%;font-size:1.55em;font-weight:bold;font-family:serif}
+.sample-art{position:absolute;inset:30% 8% 31%;overflow:hidden}
+.sample-photo{display:block;width:100%;height:100%}
+.sample-notes{position:absolute;left:8%;right:8%;top:73%;font-size:.89em;line-height:1.68}
+.sample-footer{bottom:5%;font-size:.65em;color:#a95032}
+.sample-footer::before{content:'';display:inline-block;width:2.6em;height:2px;margin:0 .6em .3em 0;background:currentColor}
+.sample-front,.sample-back{background:#173c32;color:#fffaf0}
+.sample-front .sample-title{font-size:2.1em}
+.sample-front .sample-art{inset:33% 0 20%}
+.sample-front .sample-notes{top:84%;font-size:.82em}
+.sample-front .sample-footer,.sample-back .sample-footer{color:#e2bb88}
+.sample-type-art{background:#a95032;color:#fffaf0;padding:1.6em}
+.sample-headline{position:relative;font-size:1.9em;margin:1.3em 0 .15em;font-weight:600}
+.sample-deck{position:relative;font-size:.76em}
+.sample-ring{position:absolute;right:-16%;top:-60%;width:85%;padding-top:85%;border:1px solid #ddb582;border-radius:50%;box-shadow:0 0 0 .75em #ffffff12,0 0 0 1.5em #ffffff0c,0 0 0 2.25em #ffffff12}
+.sample-swatches{display:flex;flex-direction:column;border:1px solid #dfdaca}
+.sample-swatch{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 1.1em}
+.sample-hex{font:normal .84em Georgia,serif;letter-spacing:.05em}
+.sample-green{background:#254839;color:#fff}
+.sample-clay{background:#a95032;color:#fff}
+.sample-detail .sample-photo{position:absolute;width:285%;height:345%;right:-12%;top:-75%}
+.sample-grid .sample-photo{position:absolute;width:254%;height:300%;right:-10%;top:-176%}
+.sample-end{display:flex;align-items:center;justify-content:center;color:#e2bb88;font:normal 1.8em Georgia,serif;letter-spacing:.09em}
+.sample-end .sample-ring{width:48%;padding-top:48%;right:26%;top:11%}

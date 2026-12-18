@@ -3,6 +3,7 @@ const api = require('../../lib/api');
 Page({
   data: {entry: '', loading: true, error: ''},
   onLoad(options) {
+    require('../../lib/share').hide();
     this.book = options.book || '';
     this.section = options.section || '';
     this.retry = options.retry === '1';
@@ -16,6 +17,7 @@ Page({
   async open() {
     this.setData({loading: true, error: ''});
     try {
+      if (this.book || this.section !== 'profile') await api.requireCreator(true);
       const result = await api.request('bridge/', {
         method: 'POST', data: {client: 'miniapp', ...(this.book ? {book: this.book} : {}),
           ...(this.section ? {section: this.section} : {})},

@@ -4,7 +4,10 @@ const statusLabel = {pending: '待审核', approved: '已通过', rejected: '已
 
 Page({
   data: {rows: [], next: null, busy: false, error: ''},
-  onLoad() { void this.run(() => this.load()); },
+  onLoad() {
+    require('../../lib/share').hide();
+    void this.run(() => this.load());
+  },
   async run(action) {
     if (this.data.busy) return;
     this.setData({busy: true, error: ''});

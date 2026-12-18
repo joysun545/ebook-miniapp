@@ -1,0 +1,23 @@
+<template name="samplePage">
+  <view class="sample-page sample-{{page.sample}}" style="font-size:{{page.width / 20}}px">
+    <view class="sample-line"><text>E·BOOK</text><text>{{page.number}} / 06</text></view>
+    <view class="sample-title">{{page.title}}</view>
+    <view wx:if="{{page.sample === 'type'}}" class="sample-art sample-type-art">
+      <view class="sample-ring"></view>
+      <view class="sample-headline">传动零件</view><text class="sample-deck">用于精密装配的法兰与齿轮</text>
+    </view>
+    <view wx:elif="{{page.sample === 'colors'}}" class="sample-art sample-swatches">
+      <view class="sample-swatch sample-green">松绿<text class="sample-hex">#254839</text></view>
+      <view class="sample-swatch">米白<text class="sample-hex">#FAF7EB</text></view>
+      <view class="sample-swatch sample-clay">陶土<text class="sample-hex">#A95032</text></view>
+    </view>
+    <view wx:elif="{{page.sample === 'back'}}" class="sample-art sample-end">
+      <view class="sample-ring"></view><text>E·BOOK</text>
+    </view>
+    <view wx:else class="sample-art">
+      <image src="/assets/corporate-catalogs.webp" mode="aspectFill" class="sample-photo" />
+    </view>
+    <view class="sample-notes">{{page.caption}}</view>
+    <view class="sample-footer">画册设计手册</view>
+  </view>
+</template>

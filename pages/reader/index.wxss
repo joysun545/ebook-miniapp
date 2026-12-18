@@ -1,3 +1,4 @@
+@import "./sample.wxss";
 .reader{height:100vh;display:flex;flex-direction:column;background:#e7e8e1;color:#26372e;position:relative}
 .readerbar,.readerfooter{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;position:relative;z-index:1}
 .readerbar{padding:10px;background:#ffffffec}

@@ -2,6 +2,7 @@ const api = require('../../lib/api');
 Page({
   data: {check: '', busy: false, result: ''},
   onLoad({ticket}) {
+    require('../../lib/share').hide();
     if (!/^[0-9a-f]{32}$/.test(ticket || '')) {
       this.setData({result: '请从 E·BOOK 手机浏览器登录页发起请求。'});
       return;
