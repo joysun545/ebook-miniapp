@@ -46,7 +46,7 @@
     <scroll-view class="shelf-scroll" scroll-x wx:if="{{rows.length}}">
       <view class="cards">
         <view class="card" wx:for="{{rows}}" wx:key="id">
-          <button wx:if="{{item.owned && !item.units && account.can_create_books}}" class="cover" data-id="{{item.id}}" bindtap="openNative">＋ 图片成书</button>
+          <button wx:if="{{item.owned && !item.units && account.can_create_books}}" class="cover" data-id="{{item.id}}" bindtap="openNative">＋ 导入成书</button>
           <button wx:else class="cover" data-id="{{item.id}}" data-share="{{item.share}}" bindtap="read" aria-label="阅读{{item.title}}">
             <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFit" lazy-load />
             <text wx:else>画册</text>

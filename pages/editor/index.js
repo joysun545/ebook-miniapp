@@ -197,6 +197,30 @@ Page({
     const {title, settings, pages, revision} = this.data.book;
     return api.request(this.path, {method: 'PUT', data: {title, settings, pages, revision}});
   },
+  importDocument() {
+    return this.run(async () => {
+      const file = await new Promise((resolve, reject) => wx.chooseMessageFile({
+        count: 1, type: 'file', extension: ['pdf', 'ppt', 'pptx', 'zip'],
+        success: result => resolve(result.tempFiles[0]),
+        fail: error => /cancel/i.test(error.errMsg) ? resolve(null) : reject(new Error('选择文件失败')),
+      }));
+      if (!file) return;
+      await this.flush();
+      const start = this.data.book.pages.length;
+      this.setData({progress: '正在导入并转换书页…'});
+      try {
+        const book = await native.upload(this.path + 'upload/', file.path, {
+          filename: file.name, revision: this.data.book.revision,
+        });
+        this.setData({selected: start});
+        this.show(book, false);
+        await this.refreshImages();
+        wx.showToast({title: '已导入 ' + (book.pages.length - start) + ' 页', icon: 'none'});
+      } finally {
+        this.setData({progress: ''});
+      }
+    });
+  },
   upload() {
     return this.run(async () => {
       const files = await native.choose(9);

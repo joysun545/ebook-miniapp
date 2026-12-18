@@ -14,7 +14,7 @@
     <view class="columns">
       <view class="panel pages">
         <button class="green" bindtap="upload" disabled="{{busy}}">＋ 上传图片</button>
-        <text class="muted">一张图片一页 · 可批量上传</text>
+        <button class="import-file" bindtap="importDocument" disabled="{{busy}}">导入 PDF / PPT / ZIP</button>
         <scroll-view class="thumbs" scroll-y scroll-x>
           <view class="thumb-list">
             <button wx:for="{{book.pages}}" wx:key="id" data-index="{{index}}" bindtap="select" disabled="{{busy}}" class="thumb {{index === selected ? 'active' : ''}}">
@@ -26,7 +26,7 @@
       <view class="canvas" style="background-color:{{sceneBackground ? sceneColor : '#e8ece3'}}">
         <image wx:if="{{sceneBackground}}" class="backdrop" src="{{source}}" mode="aspectFill" />
         <view wx:if="{{sceneBackground && overlay}}" class="shade" style="background:{{overlay}};opacity:{{book.settings.background.tint}};" />
-        <view wx:if="{{!page}}" class="muted empty">上传第一张图片<text>开始创作你的电子书</text></view>
+        <view wx:if="{{!page}}" class="muted empty">上传图片或导入文件<text>开始创作你的电子书</text></view>
         <view wx:else class="paper" style="aspect-ratio:{{ratio}};max-width:min({{paperWidth}}%, calc(var(--canvas-paper-height, 64vh) * {{ratio}}));">
           <image wx:if="{{paperBackground}}" class="backdrop" src="{{source}}" mode="aspectFill" />
           <view wx:if="{{paperBackground && overlay}}" class="shade" style="background:{{overlay}};opacity:{{book.settings.background.tint}};" />

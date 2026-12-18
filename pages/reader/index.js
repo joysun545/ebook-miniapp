@@ -63,7 +63,20 @@ Page({
       if (this.data.book) this.move(this.data.active, false);
     }).exec();
   },
-  onUnload() { clearTimeout(this.refreshTimer); clearTimeout(this.turnTimer); },
+  onUnload() {
+    clearTimeout(this.refreshTimer);
+    clearTimeout(this.turnTimer);
+    this.pageSound?.destroy();
+  },
+  playTurn() {
+    if (!this.pageSound) {
+      this.pageSound = wx.createInnerAudioContext();
+      this.pageSound.src = '/assets/page-turn.mp3';
+    } else {
+      this.pageSound.stop();
+    }
+    this.pageSound.play();
+  },
   async load(refresh = false) {
     try {
       const book = await api.request('native/' + this.route, {auth: !this.share});
@@ -127,6 +140,7 @@ Page({
       transition.leaf = {...leaf, strips: curlStrips(leaf.width)};
     }
     this.move(index, true, transition);
+    this.playTurn();
     if (transition.outgoing) {
       this.turnTimer = setTimeout(() => this.setData({outgoing: null, leaf: null, turnClass: ''}), duration + 30);
     }

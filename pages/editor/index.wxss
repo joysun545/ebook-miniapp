@@ -25,7 +25,7 @@ input,.field{padding:6px 8px;min-height:32px}.bar input{width:100%;text-align:le
  .columns{display:flex;flex-direction:column;gap:12px}
  .canvas{--canvas-paper-height:calc(max(270px, 42vh) - 30px);order:1;min-height:270px;height:42vh;max-height:46vh;box-sizing:border-box;padding:15px}
  .pages{order:2;max-height:210px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}
- .pages>.green{width:auto}.pages>.muted{margin:0}
+ .pages>.green,.pages>.import-file{flex:1 1 0;width:auto;min-width:0;padding:8px 2px;font-size:12px;white-space:nowrap}.pages>.muted{margin:0}
  .settings{order:3}
  .thumbs{height:105px;width:100%;white-space:nowrap}.thumb-list{flex-direction:row}.thumb{width:85px;flex:none}
  .bar-actions button{font-size:13px}.bar input{font-size:14px}
