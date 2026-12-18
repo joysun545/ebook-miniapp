@@ -68,3 +68,13 @@
   .header-inner{flex-wrap:wrap}
   .signed-in .nav{width:100%;justify-content:space-between}
 }
+.signed-out .hero{padding:32rpx 6%}
+.signed-out .hero-title{font-size:54rpx}
+.signed-out .hero-caption,.demo-label{font-size:26rpx;margin:18rpx 0;color:#476052}
+.sample{height:510rpx;background:#254839;border-radius:16rpx;margin-bottom:22rpx}
+.leaf{box-sizing:border-box;height:100%;padding:36rpx;color:#faf7eb;font-size:28rpx;line-height:1.6}
+.leaf .hero-image{width:100%;height:388rpx}
+.paper{background:#faf7eb;color:#254839}
+.swatch{background:#254839;color:white;padding:24rpx;margin:28rpx 0}
+.gold{background:#a95032}
+.quote{font-size:68rpx;margin:42rpx 0}

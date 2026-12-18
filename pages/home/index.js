@@ -26,7 +26,7 @@ const camera = () => new Promise(resolve => wx.scanCode({
 }));
 
 Page({
-  data: {account: null, rows: [], total: 0, quota: '', query: '', working: false, error: ''},
+  data: {demoPage:0, localPages:[], account: null, rows: [], total: 0, quota: '', query: '', working: false, error: ''},
   onShow() { if (api.token()) void this.run(() => this.refresh()); },
   async run(action) {
     if (this.data.working) return;
@@ -36,6 +36,12 @@ Page({
       this.setData({error: error.message || '操作未完成，请重试'});
     } finally { this.setData({working: false}); }
   },
+  turnSample(event) { this.setData({demoPage:event.detail.current}); },
+  tryAlbum() {
+    wx.chooseMedia({count:9, mediaType:['image'], sourceType:['album'],
+      success: r => this.setData({localPages:r.tempFiles.map(f=>f.tempFilePath),demoPage:0})});
+  },
+  resetSample() { this.setData({localPages:[],demoPage:0}); },
   signIn() {
     return this.run(async () => { await api.login(); await this.refresh(); });
   },

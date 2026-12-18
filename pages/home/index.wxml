@@ -2,7 +2,7 @@
   <view class="header">
     <view class="header-inner">
       <text class="brand">E<text class="brand-dot">·</text>BOOK</text>
-      <button wx:if="{{!account}}" class="login" bindtap="signIn" loading="{{working}}" disabled="{{working}}">登录/注册</button>
+      <button wx:if="{{!account}}" class="login" bindtap="signIn" loading="{{working}}" disabled="{{working}}">我的书架</button>
       <view wx:else class="nav">
         <button class="nav-button scan" bindtap="scan" disabled="{{working}}" aria-label="扫一扫登录电脑">
           <view class="scan-icon" aria-hidden="true"><view class="scan-line"></view></view>
@@ -21,7 +21,20 @@
   <view wx:if="{{!account}}" class="hero">
     <view class="hero-title"><view>让企业形象，</view><view>跃然页上。</view></view>
     <view class="hero-caption">自制企业电子画册，展示品牌与产品。</view>
-    <image class="hero-image" src="/assets/corporate-catalogs.webp" mode="widthFix" />
+    <view class="demo-label">{{localPages.length ? '本机试作' : '示例画册 · 品牌设计'}}　{{demoPage+1}} / {{localPages.length || 3}}　左右滑动</view>
+    <swiper class="sample" current="{{demoPage}}" bindchange="turnSample">
+      <block wx:if="{{localPages.length}}">
+        <swiper-item wx:for="{{localPages}}" wx:key="*this"><image src="{{item}}" mode="aspectFit" style="width:100%;height:100%"/></swiper-item>
+      </block>
+      <block wx:else>
+        <swiper-item><view class="leaf">01　品牌印象<image class="hero-image" src="/assets/corporate-catalogs.webp" mode="aspectFit" /></view></swiper-item>
+        <swiper-item><view class="leaf paper">02　配色方案<view class="swatch">松绿　#254839</view><view class="swatch gold">陶土　#A95032</view><view>以松绿作主色，陶土色突出标题与页码。</view></view></swiper-item>
+        <swiper-item><view class="leaf">03　版式示例<view class="quote">一页，<view>一个主题。</view></view>让图片占据主位，用一句短标题说明产品特点。</view></swiper-item>
+      </block>
+    </swiper>
+    <button class="primary" bindtap="tryAlbum">选图试做画册</button>
+    <view class="demo-label">仅在本机预览，不上传。登录后可在书架创建并保存画册。</view>
+    <button wx:if="{{localPages.length}}" class="secondary" bindtap="resetSample">清除试作，返回样册</button>
   </view>
   <view wx:elif="{{account.admin}}" class="shelf">
     <button class="primary" bindtap="openAdmin">超级管理员工作台</button>

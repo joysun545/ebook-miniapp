@@ -1,0 +1,12 @@
+<view style="padding:96rpx 44rpx">
+  <view style="font-size:46rpx;font-weight:bold">E·BOOK 浏览器登录</view>
+  <view wx:if="{{result}}" style="margin:56rpx 0">{{result}}</view>
+  <block wx:else>
+    <view style="margin-top:48rpx">请核对本人浏览器中的标识</view>
+    <view style="font-size:72rpx;letter-spacing:8rpx;margin:28rpx 0">{{check}}</view>
+    <view style="margin-bottom:48rpx">确认后，该浏览器可以访问你的书架。若非本人发起、标识不同或收到他人转发的链接，请取消。</view>
+    <button class="primary" bindtap="decide" data-action="approve" disabled="{{busy}}">确认登录</button>
+    <button class="secondary" bindtap="decide" data-action="deny" disabled="{{busy}}">取消</button>
+  </block>
+  <button class="secondary" bindtap="home">浏览画册样例</button>
+</view>
