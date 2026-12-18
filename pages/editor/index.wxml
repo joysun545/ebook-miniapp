@@ -2,7 +2,6 @@
   <view wx:if="{{error}}" class="error message">{{error}} <button wx:if="{{!book}}" bindtap="reload">重新加载</button></view>
   <block wx:if="{{book}}">
     <view class="bar">
-      <button bindtap="back" disabled="{{busy}}">← 书架</button>
       <input value="{{book.title}}" maxlength="100" bindinput="title" disabled="{{busy}}" aria-label="画册名称" />
       <text class="save-state" bindtap="save" aria-label="保存状态">{{busy ? (progress || '处理中…') : dirty ? '待保存…' : '已保存'}}</text>
       <view class="bar-actions">

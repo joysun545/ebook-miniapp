@@ -19,7 +19,7 @@ Page({
     const result = await api.request('backgrounds/?' + query);
     const items = result.items.map(row => ({...row, thumb_url: native.image(row.thumb_url), image_url: native.image(row.image_url)}));
     this.setData({
-      styles: [{name: '全部风格'}, ...result.styles], palettes: [{name: '全部色系'}, ...result.palettes],
+      styles: [{name: '全部风格'}, ...result.styles], palettes: [{name: '全部系列'}, ...result.palettes],
       uploadStyles: result.styles, uploadPalettes: result.palettes, items: append ? [...this.data.items, ...items] : items, next: result.next, total: result.total,
     });
   },

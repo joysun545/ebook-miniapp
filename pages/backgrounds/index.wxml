@@ -1,10 +1,12 @@
 <view class="layout">
   <view class="top"><view class="heading">背景素材库</view><button wx:if="{{canUpload && styles.length > 1}}" class="primary" bindtap="newUpload" disabled="{{busy}}">＋ 上传背景</button></view>
-  <view class="controls">
+  <view class="controls scope-row">
     <button wx:for="{{scopes}}" wx:key="id" data-key="scope" data-value="{{item.value}}" bindtap="filter" disabled="{{busy}}" class="{{scope === item.value ? 'active' : ''}}">{{item.name}}</button>
-    <picker range="{{styles}}" range-key="name" value="{{styleIndex}}" data-key="styleIndex" bindchange="filter" disabled="{{busy}}"><view class="field">{{styles[styleIndex].name}} ⌄</view></picker>
-    <picker range="{{palettes}}" range-key="name" value="{{paletteIndex}}" data-key="paletteIndex" bindchange="filter" disabled="{{busy}}"><view class="field">{{palettes[paletteIndex].name}} ⌄</view></picker>
-    <label wx:if="{{!selecting}}">含已下架 <switch checked="{{archived}}" data-key="archived" bindchange="filter" disabled="{{busy}}" /></label>
+  </view>
+  <view class="controls filter-row">
+    <picker range="{{styles}}" range-key="name" value="{{styleIndex}}" data-key="styleIndex" bindchange="filter" disabled="{{busy}}"><view class="field">{{styles[styleIndex].name || '全部风格'}} ⌄</view></picker>
+    <picker range="{{palettes}}" range-key="name" value="{{paletteIndex}}" data-key="paletteIndex" bindchange="filter" disabled="{{busy}}"><view class="field">{{palettes[paletteIndex].name || '全部系列'}} ⌄</view></picker>
+    <view wx:if="{{!selecting}}" class="archive-filter"><text>含已下架</text><view class="archive-switch"><switch aria-label="含已下架" checked="{{archived}}" data-key="archived" bindchange="filter" disabled="{{busy}}" /></view></view>
   </view>
   <view wx:if="{{form}}" class="form">
     <view>{{form.replace ? '替换素材' : '上传背景'}}</view>

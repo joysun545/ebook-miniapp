@@ -5,3 +5,11 @@ button.primary,button.active{background:#345842;color:white}.grid{display:grid;g
 .card,.form{background:white;border:1px solid #d7e0d6;border-radius:10px;padding:10px;min-width:0}
 .form{display:grid;gap:8px;margin:12px 0}.card image{width:100%;height:130px;display:block;border-radius:6px}
 .name{font-weight:600;margin-top:6px;overflow-wrap:anywhere}.card .muted{margin:4px 0;font-size:12px}
+.scope-row,.filter-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.scope-row button,.filter-row .field,.archive-filter{box-sizing:border-box;width:100%;height:38px}
+.scope-row button,.filter-row .field{display:flex;align-items:center;justify-content:center;padding:0 5px;white-space:nowrap;font-size:13px}
+.filter-row picker{min-width:0}
+.filter-row .field{display:block;text-align:center;line-height:36px;overflow:hidden;text-overflow:ellipsis}
+.archive-filter{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;font-size:12px}
+.archive-switch{width:31px;flex:none}
+.archive-switch switch{display:block;width:49px;transform:scale(.62);transform-origin:left center}

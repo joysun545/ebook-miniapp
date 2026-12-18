@@ -18,7 +18,13 @@ Page({
     this.path = 'books/' + book + '/';
     this.reload();
   },
-  onUnload() { clearTimeout(this.saveTimer); clearTimeout(this.imageTimer); },
+  onUnload() {
+    clearTimeout(this.saveTimer);
+    clearTimeout(this.imageTimer);
+    if (!this.data.busy && this.data.dirty) {
+      void this.saveDraft().catch(error => wx.showToast({title: error.message || '保存失败', icon: 'none'}));
+    }
+  },
   reload() { if (this.path) return this.run(() => this.load()); },
   async load() {
     const result = await api.request('native/' + this.path);
@@ -185,8 +191,11 @@ Page({
   async flush() {
     clearTimeout(this.saveTimer);
     if (!this.data.dirty) return;
+    this.show(await this.saveDraft(), false);
+  },
+  saveDraft() {
     const {title, settings, pages, revision} = this.data.book;
-    this.show(await api.request(this.path, {method: 'PUT', data: {title, settings, pages, revision}}), false);
+    return api.request(this.path, {method: 'PUT', data: {title, settings, pages, revision}});
   },
   upload() {
     return this.run(async () => {
@@ -243,8 +252,5 @@ Page({
       }), false);
       if (!revoke) this.share();
     });
-  },
-  back() {
-    return this.run(async () => { await this.flush(); wx.navigateBack(); });
   },
 });
